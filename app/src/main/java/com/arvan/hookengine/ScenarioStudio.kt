@@ -51,7 +51,7 @@ fun ScenarioStudioPage(panel:Color,ink:Color,muted:Color,back:()->Unit) {
  val context=LocalContext.current
  var product by remember{mutableStateOf("")};var audience by remember{mutableStateOf("")};var pain by remember{mutableStateOf("")};var desire by remember{mutableStateOf("")};var offer by remember{mutableStateOf("")};var proof by remember{mutableStateOf("")};var cta by remember{mutableStateOf("برای دریافت جزئیات، کلمه «اطلاعات» را بفرست")}
  var phase by remember{mutableStateOf("وارم‌آپ")};var result by remember{mutableStateOf<List<Pair<String,String>>>(emptyList())};var selectedPattern by remember{mutableIntStateOf(0)}
- Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())){
+ Column(Modifier.fillMaxWidth()){
   PageHeader("موتور سناریونویسی","ARVAN SCENARIO ENGINE",back,ink)
   Text("سناریو را بر اساس آواتار، مرحله کمپین و هدف همان روز بساز. خروجی به شکل زنجیره استوری است، نه چند متن جدا از هم.",color=muted,fontSize=12.sp,lineHeight=21.sp)
   ScenarioField("محصول یا خدمت",product,{product=it},panel,ink);ScenarioField("آواتار دقیق مخاطب",audience,{audience=it},panel,ink);ScenarioField("درد یا مانع واقعی",pain,{pain=it},panel,ink);ScenarioField("نتیجه مطلوب",desire,{desire=it},panel,ink);ScenarioField("پیشنهاد یا راه‌حل (اختیاری)",offer,{offer=it},panel,ink);ScenarioField("مدرک واقعی اعتمادساز (اختیاری)",proof,{proof=it},panel,ink);ScenarioField("اقدام مورد انتظار / CTA",cta,{cta=it},panel,ink)
@@ -92,7 +92,7 @@ fun ScenarioStudioPage(panel:Color,ink:Color,muted:Color,back:()->Unit) {
 fun ScenarioBankPage(panel:Color,ink:Color,muted:Color,back:()->Unit){
  val context=LocalContext.current
  var filter by remember{mutableStateOf("همه")}
- Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())){
+ Column(Modifier.fillMaxWidth()){
   PageHeader("بانک الگوهای سناریو","ARVAN SCENARIO BLUEPRINTS",back,ink)
   Text("الگوها را بر اساس روز کمپین انتخاب کن. هر الگو فرمول، هدف، زمان مناسب و نمونه دارد.",color=muted,fontSize=12.sp,lineHeight=20.sp)
   Row(horizontalArrangement=Arrangement.spacedBy(5.dp)){listOf("همه","وارم‌آپ","استراتژی","پیش‌فروش","روز فروش","پیگیری","پس از فروش").forEach{FilterChip(selected=filter==it,onClick={filter=it},label={Text(it,fontSize=9.sp)})}}
