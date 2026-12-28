@@ -61,7 +61,7 @@ fun StoryStudioPage(panel:Color,ink:Color,muted:Color,back:()->Unit) {
  val photoPicker=rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri -> if(uri!=null) try { context.contentResolver.openInputStream(uri)?.use { source=BitmapFactory.decodeStream(it) } } catch (_:Exception) { Toast.makeText(context,"خواندن عکس ممکن نشد",Toast.LENGTH_SHORT).show() } }
  val fontPicker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if(uri!=null) try { val file=File(context.cacheDir,"arvan_font_"+System.currentTimeMillis()+".ttf"); context.contentResolver.openInputStream(uri)?.use { input->file.outputStream().use{input.copyTo(it)} }; importedTypeface=Typeface.createFromFile(file); importedFontName="فونت دلخواه"; Toast.makeText(context,"فونت وارد شد",Toast.LENGTH_SHORT).show() } catch (_:Exception) { Toast.makeText(context,"فایل فونت معتبر نیست",Toast.LENGTH_SHORT).show() } }
  val savePicker=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("image/png")) { uri -> val bmp=exportBitmap; if(uri!=null&&bmp!=null) try { context.contentResolver.openOutputStream(uri)?.use{bmp.compress(Bitmap.CompressFormat.PNG,100,it)}; Toast.makeText(context,"استوری ذخیره شد",Toast.LENGTH_LONG).show() } catch (_:Exception) { Toast.makeText(context,"ذخیره‌سازی ناموفق بود",Toast.LENGTH_SHORT).show() } }
- Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+ Column(Modifier.fillMaxWidth()){
   PageHeader("استودیو طراحی استوری","ARVAN STORY DESIGN STUDIO",back,ink)
   Text("عکس را از گالری خودت انتخاب کن؛ متن، فونت، رنگ، کادر و المان‌ها را روی همان عکس بچین و خروجی بگیر.",color=muted,fontSize=12.sp,lineHeight=21.sp)
   Spacer(Modifier.height(12.dp))
