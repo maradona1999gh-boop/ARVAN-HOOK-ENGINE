@@ -131,6 +131,9 @@ private fun ArvanApp() {
      }, back = { lessonIndex = -1 }) else AcademyPage(panel, ink, muted, completed, { lessonIndex = it }, { page = "home" })
      "formulas" -> if (formulaIndex >= 0) FormulaDetail(formulas[formulaIndex], panel, ink, muted, context, { formulaIndex = -1 }) else FormulaPage(panel, ink, muted, { formulaIndex = it }, { page = "home" })
      "campaign" -> CampaignPage(panel, ink, muted, context, { page = "home" })
+     "scenario" -> ScenarioStudioPage(panel, ink, muted, { page = "home" })
+     "scenarioBank" -> ScenarioBankPage(panel, ink, muted, { page = "home" })
+     "story" -> StoryStudioPage(panel, ink, muted, { page = "home" })
      "history" -> HistoryPage(panel, ink, muted, history, { history = ""; prefs.edit().putString("hook_history", "").apply() }, context, { page = "home" })
     }
     Spacer(Modifier.height(26.dp))
@@ -196,7 +199,7 @@ private fun HomePage(panel: Color, ink: Color, muted: Color, done: Int, saved: I
    Text("مرکز فرماندهی",color=ink,fontSize=21.sp,fontWeight=FontWeight.ExtraBold)
    Text("ابزارهای اصلی آروان",color=muted,fontSize=11.sp)
   }
-  Pill("۴ ماژول اصلی",Cyan)
+  Pill("۷ ماژول تخصصی",Cyan)
  }
  Spacer(Modifier.height(13.dp))
  Row(horizontalArrangement=Arrangement.spacedBy(11.dp)) {
@@ -208,6 +211,13 @@ private fun HomePage(panel: Color, ink: Color, muted: Color, done: Int, saved: I
   DashCard("بانک فرمول‌ها","۲۸ ساختار قلاب","✧",Gold,Modifier.weight(1f)){go("formulas")}
   DashCard("کارگاه کمپین","۷ تا ۲۱ روز","⌘",Cyan,Modifier.weight(1f)){go("campaign")}
  }
+ Spacer(Modifier.height(11.dp))
+ Row(horizontalArrangement=Arrangement.spacedBy(11.dp)) {
+  DashCard("موتور سناریونویسی","ساخت سناریوی زنجیره‌ای","✎",Purple,Modifier.weight(1f)){go("scenario")}
+  DashCard("بانک الگوهای سناریو","۲۰ الگوی روزمحور","▤",Gold,Modifier.weight(1f)){go("scenarioBank")}
+ }
+ Spacer(Modifier.height(11.dp))
+ DashCard("استودیو طراحی استوری","عکس خودت + فونت + کادر + استیکر","▧",Cyan,Modifier.fillMaxWidth().height(112.dp)){go("story")}
  Spacer(Modifier.height(11.dp))
  DashCard("تاریخچه قلاب‌ها","$saved خروجی ذخیره‌شده","▤",Purple,Modifier.fillMaxWidth().height(112.dp)){go("history")}
  Spacer(Modifier.height(17.dp))
@@ -511,6 +521,34 @@ private fun campaignPhase(day:Int,total:Int,product:String,audience:String,pain:
  else "تحلیل و پس از فروش | یادگیری کمپین" to "خریداران را با راهنمای شروع و پشتیبانی همراهی کن. برای نخریده‌ها دلیل عدم تصمیم را دسته‌بندی کن: قیمت، اعتماد، تناسب، زمان یا ابهام.\nداده‌ها را ثبت کن: بازدید، پاسخ، دایرکت واجدشرایط، کلیک، خرید و نرخ تبدیل. برای کمپین بعدی سه اصلاح مشخص استخراج کن."
 }
 
+private fun campaignBlueprint(day:Int,total:Int,product:String,audience:String,pain:String,desire:String,offer:String,proof:String,bonus:String,price:String,capacity:String):String {
+ val warm=(total*30/100).coerceAtLeast(2)
+ val strategy=(total*40/100).coerceAtLeast(2)
+ val prep=if(total>=14)2 else 1
+ val phase=when {
+  day<warm -> "وارم‌آپ"
+  day<warm+strategy -> "استراتژی"
+  day<warm+strategy+prep -> "آماده‌سازی خرید"
+  day==warm+strategy+prep -> "روز فروش"
+  else -> "پیگیری"
+ }
+ val formula=when(phase) {
+  "وارم‌آپ" -> "موقعیت واقعی + درد مشخص + پیامد ملموس + سؤال تعاملی"
+  "استراتژی" -> when((day-warm)%5) {0->"نشانه + علت ریشه‌ای + توضیح";1->"درد + امکان تغییر + قدم کوچک";2->"مسئله + معرفی مسیر + تناسب راه‌حل";3->"ادعا + مدرک واقعی + نتیجه";else->"اعتراض + همدلی + پاسخ مستند"}
+  "آماده‌سازی خرید" -> "ابهام مخاطب + پاسخ روشن + مراحل اقدام + CTA پرسش"
+  "روز فروش" -> "قلاب + نتیجه مطلوب + ارزش پیشنهاد + مدرک + شرایط + CTA"
+  else -> "تردید + پاسخ + مدرک/راهنما + دعوت بدون فشار"
+ }
+ val template=when(phase) {
+  "وارم‌آپ" -> "استوری ۱ (قلاب): «[لحظه واقعی]؛ وقتی $audience با $pain روبه‌رو می‌شود، چه اتفاقی می‌افتد؟»\nاستوری ۲ (بسط): یک پیامد ملموس و واقعی از این موقعیت را نشان بده.\nاستوری ۳ (بینش): چرا این مشکل تکرار می‌شود؟ یک نکته کاربردی بده.\nاستوری ۴ (تعامل): «برای تو کدام بخش سخت‌تر است؟»"
+  "استراتژی" -> "استوری ۱ (قلاب): یک نشانه یا باور رایج درباره «$pain» را مطرح کن.\nاستوری ۲ (کشف): علت، مانع یا اعتراض را با مثال توضیح بده.\nاستوری ۳ (امید/اعتماد): مسیر رسیدن به «$desire» را نشان بده؛ مدرک: "+(proof.ifBlank{"نمونه واقعی آماده کن."})+"\nاستوری ۴ (پل): "+(offer.ifBlank{"راه‌حل را معرفی کن."})+"\nاستوری ۵ (CTA): سؤال مرتبط بپرس یا درخواست جزئیات را دعوت کن."
+  "آماده‌سازی خرید" -> "استوری ۱: پیشنهاد دقیقاً برای چه کسی مناسب است؟\nاستوری ۲: چه چیزی دریافت می‌کند؟ "+(offer.ifBlank{"اجزای پیشنهاد را بنویس."})+"\nاستوری ۳: قیمت، تحویل و پشتیبانی را شفاف کن: "+(price.ifBlank{"قیمت را درج کن."})+"\nاستوری ۴: هدیه واقعی: "+(bonus.ifBlank{"در صورت وجود معرفی کن."})+"\nاستوری ۵: مسیر خرید را قدم‌به‌قدم آموزش بده؛ مهلت/ظرفیت: "+(capacity.ifBlank{"فقط اگر واقعی است."})
+  "روز فروش" -> "استوری ۱: قلاب متصل به درد اصلی مخاطب.\nاستوری ۲: نتیجه و ارزش قابل‌دستیابی را روشن کن.\nاستوری ۳: پیشنهاد و اجزای آن: "+(offer.ifBlank{"پیشنهاد را بنویس."})+"\nاستوری ۴: مدرک واقعی: "+(proof.ifBlank{"دمو یا نمونه ارائه کن."})+"\nاستوری ۵: قیمت و شرایط: "+(price.ifBlank{"قیمت را درج کن."})+"؛ محدودیت واقعی: "+(capacity.ifBlank{"فوریت نساز."})+"\nاستوری ۶: یک CTA روشن و واحد."
+  else -> "استوری ۱: تردید پرتکرار را بدون قضاوت نام ببر.\nاستوری ۲: پاسخ کوتاه، دقیق و مستند بده.\nاستوری ۳: مسیر تصمیم یا خرید را دوباره ساده کن.\nاستوری ۴: برای سؤال باقی‌مانده دعوت کن؛ از فشار یا فوریت ساختگی پرهیز کن."
+ }
+ return "مرحله روز: $phase\nفرمول سناریو: $formula\n\nقالب پیشنهادی استوری‌ها:\n$template\n\nنکته اجرایی: هر استوری فقط یک پیام اصلی داشته باشد؛ استوری اول قلاب مشخص داشته باشد و CTA با مرحله کمپین هماهنگ بماند. ادعاها و کمیابی را فقط با داده واقعی مطرح کن."
+}
+
 @Composable
 private fun HistoryPage(panel:Color,ink:Color,muted:Color,history:String,clear:()->Unit,context:Context,back:()->Unit) {
  PageHeader("تاریخچه قلاب‌ها","YOUR SAVED HOOKS",back,ink)
@@ -530,7 +568,7 @@ private fun HistoryPage(panel:Color,ink:Color,muted:Color,history:String,clear:(
 }
 
 @Composable
-private fun PageHeader(title:String,subtitle:String,back:()->Unit,ink:Color) {
+fun PageHeader(title:String,subtitle:String,back:()->Unit,ink:Color) {
  TextButton(onClick=back,contentPadding=PaddingValues(horizontal=0.dp,vertical=4.dp)) {
   Text("← بازگشت به مرکز فرماندهی",color=Cyan,fontSize=12.sp,fontWeight=FontWeight.SemiBold)
  }
