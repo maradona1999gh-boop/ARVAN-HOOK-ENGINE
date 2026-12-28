@@ -2,8 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
         android:allowBackup="true"
-        android:icon="@drawable/arvan_icon"
-        android:roundIcon="@drawable/arvan_icon"
+        android:icon="@drawable/arvan_icon_3d"
+        android:roundIcon="@drawable/arvan_icon_3d"
         android:label="ARVAN HOOK ENGINE"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
