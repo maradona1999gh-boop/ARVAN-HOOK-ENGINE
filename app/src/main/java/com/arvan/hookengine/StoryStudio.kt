@@ -33,6 +33,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.Font
+import androidx.core.content.res.ResourcesCompat
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -40,7 +42,7 @@ import java.io.File
 import kotlin.math.roundToInt
 
 private data class StoryFontChoice(val title:String,val family:String,val weight:Int=Typeface.NORMAL)
-private val storyFonts=listOf(StoryFontChoice("ساده","sans-serif"),StoryFontChoice("مدرن","sans-serif-medium",Typeface.BOLD),StoryFontChoice("ضخیم","sans-serif-black",Typeface.BOLD),StoryFontChoice("فشرده","sans-serif-condensed",Typeface.BOLD),StoryFontChoice("رسمی","serif"),StoryFontChoice("کلاسیک","serif-monospace"),StoryFontChoice("دست‌نویس","cursive"))
+private val storyFonts=listOf(StoryFontChoice("وزیرمتن","vazirmatn"),StoryFontChoice("استعداد","estedad"),StoryFontChoice("لاله‌زار","lalezar"),StoryFontChoice("ساده","sans-serif"),StoryFontChoice("مدرن","sans-serif-medium",Typeface.BOLD),StoryFontChoice("ضخیم","sans-serif-black",Typeface.BOLD),StoryFontChoice("فشرده","sans-serif-condensed",Typeface.BOLD),StoryFontChoice("رسمی","serif"),StoryFontChoice("کلاسیک","serif-monospace"),StoryFontChoice("دست‌نویس","cursive"))
 private val storyColors=listOf(0xFFFFFFFF,0xFF111827,0xFFFFD166,0xFF29E5E5,0xFFFF6B9A,0xFFB68CFF,0xFF7CFFB2,0xFFFF8A45,0xFFEF4444,0xFFF97316,0xFFEAB308,0xFF84CC16,0xFF22C55E,0xFF14B8A6,0xFF06B6D4,0xFF0EA5E9,0xFF3B82F6,0xFF6366F1,0xFF8B5CF6,0xFFA855F7,0xFFD946EF,0xFFEC4899,0xFFF43F5E,0xFF7F1D1D,0xFF78350F,0xFF713F12,0xFF365314,0xFF14532D,0xFF134E4A,0xFF164E63,0xFF1E3A8A,0xFF312E81,0xFF581C87,0xFF701A75,0xFF831843,0xFF374151)
 private val storyStickers=listOf("✦","✧","♡","➜","❝","❞","★","✓","!","☼","●","◆")
 
@@ -76,7 +78,7 @@ fun StoryStudioPage(panel:Color,ink:Color,muted:Color,back:()->Unit) {
 
     Column(Modifier.fillMaxWidth().align(Alignment.Center).padding(horizontal=20.dp).offset(x=((horizontalPosition-50f)*3.0f).dp,y=((position-50f)*2.2f).dp),horizontalAlignment=Alignment.CenterHorizontally) {
      if(sticker.isNotBlank()) Text(sticker,color=Color(color.toInt()),fontSize=34.sp,fontWeight=FontWeight.Bold)
-     if(textBox>0) Box(Modifier.clip(RoundedCornerShape(if(textBox==2)2.dp else 12.dp)).background(when(textBox){1->Color.Black.copy(alpha=.55f);2->Color.White.copy(alpha=.86f);3->Color(0xFF9B55FF).copy(alpha=.72f);else->Color.Transparent}).padding(horizontal=13.dp,vertical=9.dp)){Text(text,color=if(textBox==2)Color(0xFF111827) else Color(color.toInt()),fontSize=(size/3.2f).sp,fontWeight=FontWeight.Bold,fontFamily=when(font.family){"serif"->FontFamily.Serif;"cursive"->FontFamily.Cursive;"serif-monospace"->FontFamily.Monospace;else->FontFamily.SansSerif},textAlign=TextAlign.Center,lineHeight=(size/3.2f*1.25f).sp)} else Text(text,color=if(textBox==2)Color(0xFF111827) else Color(color.toInt()),fontSize=(size/3.2f).sp,fontWeight=FontWeight.Bold,fontFamily=when(font.family){"serif"->FontFamily.Serif;"cursive"->FontFamily.Cursive;"serif-monospace"->FontFamily.Monospace;else->FontFamily.SansSerif},textAlign=TextAlign.Center,lineHeight=(size/3.2f*1.25f).sp)
+     if(textBox>0) Box(Modifier.clip(RoundedCornerShape(if(textBox==2)2.dp else 12.dp)).background(when(textBox){1->Color.Black.copy(alpha=.55f);2->Color.White.copy(alpha=.86f);3->Color(0xFF9B55FF).copy(alpha=.72f);else->Color.Transparent}).padding(horizontal=13.dp,vertical=9.dp)){Text(text,color=if(textBox==2)Color(0xFF111827) else Color(color.toInt()),fontSize=(size/3.2f).sp,fontWeight=FontWeight.Bold,fontFamily=when(font.family){"vazirmatn"->FontFamily(Font(R.font.vazirmatn_regular));"estedad"->FontFamily(Font(R.font.estedad_regular));"lalezar"->FontFamily(Font(R.font.lalezar_regular));"serif"->FontFamily.Serif;"cursive"->FontFamily.Cursive;"serif-monospace"->FontFamily.Monospace;else->FontFamily.SansSerif},textAlign=TextAlign.Center,lineHeight=(size/3.2f*1.25f).sp)} else Text(text,color=if(textBox==2)Color(0xFF111827) else Color(color.toInt()),fontSize=(size/3.2f).sp,fontWeight=FontWeight.Bold,fontFamily=when(font.family){"serif"->FontFamily.Serif;"cursive"->FontFamily.Cursive;"serif-monospace"->FontFamily.Monospace;else->FontFamily.SansSerif},textAlign=TextAlign.Center,lineHeight=(size/3.2f*1.25f).sp)
      if(secondaryText.isNotBlank()) Text(secondaryText,color=if(textBox==2)Color(0xFF111827) else Color(color.toInt()),fontSize=(size/4.8f).sp,fontWeight=FontWeight.Medium,fontFamily=FontFamily.SansSerif,textAlign=TextAlign.Center)
     }
     Text("پیش‌نمایش ۹:۱۶",Modifier.align(Alignment.BottomCenter).padding(bottom=7.dp),color=Color.White.copy(alpha=.7f),fontSize=8.sp)
@@ -87,7 +89,7 @@ fun StoryStudioPage(panel:Color,ink:Color,muted:Color,back:()->Unit) {
   OutlinedTextField(value=text,onValueChange={text=it},modifier=Modifier.fillMaxWidth().padding(top=6.dp),minLines=2,maxLines=5,shape=RoundedCornerShape(14.dp),colors=OutlinedTextFieldDefaults.colors(focusedBorderColor=Color(0xFF29E5E5),unfocusedBorderColor=Color(0xFF9B55FF).copy(alpha=.4f),focusedTextColor=ink,unfocusedTextColor=ink))
   Spacer(Modifier.height(13.dp))
   Text("فونت فارسی و انگلیسی",color=ink,fontSize=13.sp,fontWeight=FontWeight.Bold)
-  storyFonts.chunked(3).forEach { group->Row(horizontalArrangement=Arrangement.spacedBy(5.dp)){group.forEach{item->FilterChip(selected=font==item,onClick={font=item;importedTypeface=null},label={Text(item.title,fontSize=10.sp)})}} }
+  storyFonts.chunked(3).forEach { group->Row(horizontalArrangement=Arrangement.spacedBy(5.dp)){group.forEach{item->FilterChip(selected=font==item,onClick={font=item;importedTypeface=when(item.family){"vazirmatn"->ResourcesCompat.getFont(context,R.font.vazirmatn_regular);"estedad"->ResourcesCompat.getFont(context,R.font.estedad_regular);"lalezar"->ResourcesCompat.getFont(context,R.font.lalezar_regular);else->null};importedFontName=item.title},label={Text(item.title,fontSize=10.sp)})}} }
   OutlinedButton(onClick={fontPicker.launch(arrayOf("font/ttf","font/otf","application/octet-stream"))},modifier=Modifier.fillMaxWidth()){Text(if(importedFontName.isBlank())"＋ واردکردن فونت TTF / OTF از گوشی" else "فونت دلخواه انتخاب شده ✓",color=ink,fontSize=11.sp)}
   Text("اندازه متن • "+size.roundToInt(),color=ink,fontSize=13.sp,fontWeight=FontWeight.Bold)
   Slider(value=size,onValueChange={size=it},valueRange=30f..110f)
