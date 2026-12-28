@@ -190,7 +190,7 @@ private fun HomePage(panel: Color, ink: Color, muted: Color, done: Int, saved: I
 @Composable
 private fun DashCard(title: String, subtitle: String, symbol: String, accent: Color, modifier: Modifier = Modifier, click: () -> Unit) {
  Surface(onClick = click, modifier = modifier.height(142.dp), shape = RoundedCornerShape(22.dp), color = Color(0xFF171B39), border = BorderStroke(1.dp, accent.copy(alpha = .6f)), shadowElevation = 7.dp) {
-  Column(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(accent.copy(alpha = .19f), Color(0xFF171B39), Color(0xFF10152B))).padding(13.dp), verticalArrangement = Arrangement.SpaceBetween) {
+  Column(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(accent.copy(alpha = .19f), Color(0xFF171B39), Color(0xFF10152B)))).padding(13.dp), verticalArrangement = Arrangement.SpaceBetween) {
    Box(Modifier.size(43.dp).clip(RoundedCornerShape(14.dp)).background(accent.copy(alpha = .2f)).border(1.dp, accent.copy(alpha = .7f), RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) { Text(symbol, color = White, fontSize = 24.sp, fontWeight = FontWeight.Bold) }
    Column {
     Text(title, color = White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
