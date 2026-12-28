@@ -41,7 +41,7 @@ private val LightText = Color(0xFF171A32)
 private val LightMuted = Color(0xFF656B83)
 
 data class Lesson(val title: String, val goal: String, val body: String, val example: String, val exercise: String)
-private data class Formula(val title: String, val structure: String, val use: String, val example: String)
+data class Formula(val title: String, val structure: String, val use: String, val example: String)
 private data class HookResult(val text: String, val angle: String, val score: Int, val originality: Int)
 
 val legacyLessons = listOf(
@@ -60,7 +60,7 @@ val legacyLessons = listOf(
  Lesson("تحلیل عملکرد و بهبود","قلاب را با داده واقعی اصلاح کن","بازدید به‌تنهایی معیار کافی نیست. نرخ نگهداشت، پاسخ، کلیک، دایرکت و تبدیل را کنار هم ببین. یک متغیر را در هر آزمایش تغییر بده. امتیاز داخلی موتور پیش‌بینی قطعی فروش نیست.","اگر شروعی بازدید خوبی دارد اما پاسخ کمی می‌گیرد، شاید کنجکاوی ساخته ولی دعوت یا ارتباط کافی نداشته است.","برای سه استوری اخیر بازدید، پاسخ و اقدام را ثبت کن.")
 )
 
-private val formulas = listOf(
+val legacyFormulas = listOf(
  Formula("درد + پیامد پنهان","وقتی [موقعیت واقعی] اتفاق می‌افتد، [پیامد ناخواسته] را تجربه می‌کنی؟","برای مخاطبی که مسئله را می‌شناسد اما هزینه ادامه آن را کامل ندیده است.","وقتی مشتری فقط قیمت می‌پرسه و می‌ره، شاید مسئله فقط قیمت نباشه؛ شاید هنوز دلیل انتخاب تو رو ندیده."),
  Formula("کنجکاوی با سرنخ","یک [جزئیات مشخص] وجود دارد که باعث [نتیجه] می‌شود؛ آن چیست؟","وقتی پاسخ در ادامه محتوا ارائه می‌شود و سرنخ واقعی داری.","یک بخش از صفحه محصولت هست که قبل از دایرکت، اعتماد مشتری رو کم می‌کنه؛ کجاست؟"),
  Formula("باور رایج + تضاد","همه فکر می‌کنند [باور رایج]؛ اما در موقعیت [شرط واقعی]، [برداشت دقیق‌تر].","برای اصلاح یک باور اشتباه با توضیح و مثال معتبر.","همیشه استوری بیشتر جواب نمی‌ده؛ وقتی پیام هر روز تکراریه، تعداد بیشتر فقط تکرار رو زیاد می‌کنه."),
