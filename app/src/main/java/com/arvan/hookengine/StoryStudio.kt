@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -70,7 +71,7 @@ fun StoryStudioPage(panel:Color,ink:Color,muted:Color,back:()->Unit) {
     if(frame>0) Box(Modifier.fillMaxSize().padding((if(frame==1)10 else if(frame==2)19 else 28).dp).border((if(frame==3)5 else 2).dp,when(frame){1->Color(0xFFFFD166);2->Color(0xFF29E5E5);else->Color(0xFFB68CFF)},RoundedCornerShape(if(frame==3)2.dp else 12.dp)))
     Column(Modifier.fillMaxWidth().align(Alignment.Center).padding(horizontal=20.dp),horizontalAlignment=Alignment.CenterHorizontally) {
      if(sticker.isNotBlank()) Text(sticker,color=Color(color),fontSize=34.sp,fontWeight=FontWeight.Bold)
-     if(textBox>0) Box(Modifier.clip(RoundedCornerShape(if(textBox==2)2.dp else 12.dp)).background(when(textBox){1->Color.Black.copy(alpha=.55f);2->Color.White.copy(alpha=.86f);3->Color(0xFF9B55FF).copy(alpha=.72f);else->Color.Transparent}).padding(horizontal=13.dp,vertical=9.dp)){Text(text,color=Color(color),fontSize=(size/3.2f).sp,fontWeight=FontWeight.Bold,textAlign=TextAlign.Center,lineHeight=(size/3.2f*1.25f).sp)} else Text(text,color=Color(color),fontSize=(size/3.2f).sp,fontWeight=FontWeight.Bold,textAlign=TextAlign.Center,lineHeight=(size/3.2f*1.25f).sp)
+     if(textBox>0) Box(Modifier.clip(RoundedCornerShape(if(textBox==2)2.dp else 12.dp)).background(when(textBox){1->Color.Black.copy(alpha=.55f);2->Color.White.copy(alpha=.86f);3->Color(0xFF9B55FF).copy(alpha=.72f);else->Color.Transparent}).padding(horizontal=13.dp,vertical=9.dp)){Text(text,color=Color(color),fontSize=(size/3.2f).sp,fontWeight=FontWeight.Bold,fontFamily=when(font.family){"serif"->FontFamily.Serif;"cursive"->FontFamily.Cursive;"serif-monospace"->FontFamily.Monospace;else->FontFamily.SansSerif},textAlign=TextAlign.Center,lineHeight=(size/3.2f*1.25f).sp)} else Text(text,color=Color(color),fontSize=(size/3.2f).sp,fontWeight=FontWeight.Bold,textAlign=TextAlign.Center,lineHeight=(size/3.2f*1.25f).sp)
     }
     Text("پیش‌نمایش ۹:۱۶",Modifier.align(Alignment.BottomCenter).padding(bottom=7.dp),color=Color.White.copy(alpha=.7f),fontSize=8.sp)
    }
