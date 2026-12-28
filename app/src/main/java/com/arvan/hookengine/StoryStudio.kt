@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -97,7 +98,10 @@ fun StoryStudioPage(panel:Color,ink:Color,muted:Color,back:()->Unit) {
   Slider(value=horizontalPosition,onValueChange={horizontalPosition=it},valueRange=5f..95f)
   Text("موقعیت عمودی متن",color=ink,fontSize=13.sp,fontWeight=FontWeight.Bold)
   Slider(value=position,onValueChange={position=it},valueRange=10f..90f)
-  Text("رنگ متن",color=ink,fontSize=13.sp,fontWeight=FontWeight.Bold)
+  Text("رنگ متن • انتخاب آزاد در طیف کامل",color=ink,fontSize=13.sp,fontWeight=FontWeight.Bold)
+  Text("طیف رنگ",color=muted,fontSize=11.sp);Slider(value=hue,onValueChange={hue=it;color=Color.hsv(hue,saturation,brightness).toArgb().toLong()},valueRange=0f..360f)
+  Text("اشباع رنگ",color=muted,fontSize=11.sp);Slider(value=saturation,onValueChange={saturation=it;color=Color.hsv(hue,saturation,brightness).toArgb().toLong()},valueRange=0f..1f)
+  Text("روشنایی رنگ",color=muted,fontSize=11.sp);Slider(value=brightness,onValueChange={brightness=it;color=Color.hsv(hue,saturation,brightness).toArgb().toLong()},valueRange=0f..1f)
   storyColors.chunked(9).forEach{group->Row(Modifier.fillMaxWidth().padding(vertical=4.dp),horizontalArrangement=Arrangement.spacedBy(7.dp)){group.forEach{c->Surface(onClick={color=c},shape=RoundedCornerShape(50),color=Color(c.toInt()),modifier=Modifier.size(29.dp),border=BorderStroke(if(color==c)3.dp else 1.dp,if(color==c)Color(0xFF29E5E5) else muted.copy(alpha=.4f))){} }}}
   Text("کادر و پس‌زمینه متن",color=ink,fontSize=13.sp,fontWeight=FontWeight.Bold)
   val boxStyles=listOf("بدون کادر","تیره مینیمال","روشن","بنفش","صورتی","فیروزه‌ای","زرد تأکیدی","حباب نرم","کپسولی","کاغذی","نئون","شیشه‌ای")
