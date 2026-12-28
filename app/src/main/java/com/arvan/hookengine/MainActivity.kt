@@ -475,6 +475,8 @@ private fun CampaignPage(panel:Color,ink:Color,muted:Color,context:Context,back:
    val phase=campaignPhase(day,duration,product,audience,pain,desire,offer,proof,bonus,price,capacity)
    val full="روز "+(day+1)+" | "+phase.first+"\n\n"+phase.second
    ContentPanel("روز "+(day+1)+" | "+phase.first,phase.second,panel,ink,action={copyText(context,full);Toast.makeText(context,"برنامه روز کپی شد",Toast.LENGTH_SHORT).show()})
+   val blueprint=campaignBlueprint(day,duration,product,audience,pain,desire,offer,proof,bonus,price,capacity)
+   ContentPanel("فرمول و قالب سناریوی روز "+(day+1),blueprint,panel,ink,action={copyText(context,"روز "+(day+1)+" | "+blueprint);Toast.makeText(context,"فرمول و قالب روز کپی شد",Toast.LENGTH_SHORT).show()})
   }
   ContentPanel("چک‌لیست قبل از انتشار","□ ادعاها و نتایج قابل اثبات‌اند.\n□ نمونه‌ها و رضایت مشتری واقعی و مجاز به انتشارند.\n□ قیمت، شرایط، تحویل و پشتیبانی شفاف‌اند.\n□ ظرفیت و مهلت فقط در صورت واقعی بودن اعلام شده‌اند.\n□ CTA هر روز یک اقدام مشخص دارد.\n□ مسیر دایرکت تا پرداخت آزمایش شده است.\n□ KPI هر مرحله ثبت می‌شود.",panel,ink)
   Text("این خروجی نقشه استراتژیک اولیه است؛ متن نهایی هر استوری باید با اطلاعات واقعی محصول، نمونه‌ها و زبان برند تکمیل شود.",color=muted,fontSize=10.sp,lineHeight=17.sp)
