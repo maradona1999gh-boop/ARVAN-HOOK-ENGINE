@@ -1,724 +1,450 @@
-
 package com.arvan.hookengine
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.*
-import androidx.compose.ui.draw.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.*
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.*
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.unit.*
+import kotlin.math.roundToInt
 
 private val Space = Color(0xFF080B20)
-private val Deep = Color(0xFF111633)
+private val Panel = Color(0xFF171D3D)
 private val Purple = Color(0xFF9B55FF)
 private val Blue = Color(0xFF328BFF)
 private val Cyan = Color(0xFF29E5E5)
 private val Gold = Color(0xFFFFCC67)
 private val White = Color(0xFFF5F4FF)
 private val Muted = Color(0xFFB5B9D2)
+private val LightBg = Color(0xFFF1F2FA)
+private val LightPanel = Color(0xFFFFFFFF)
+private val LightText = Color(0xFF171A32)
+private val LightMuted = Color(0xFF656B83)
+
+private data class Lesson(val title: String, val goal: String, val body: String, val example: String, val exercise: String)
+private data class Formula(val title: String, val structure: String, val use: String, val example: String)
+private data class HookResult(val text: String, val angle: String, val score: Int, val originality: Int)
+
+private val lessons = listOf(
+ Lesson("روان‌شناسی توجه و اثرگذاری","چرا مخاطب مکث می‌کند","مخاطب در شروع محتوا دنبال یک دلیل شخصی برای ادامه‌دادن است. شروع مؤثر به مسئله، خواسته یا تجربه‌ای وصل می‌شود که برای او مهم است. توجه با اغراق ساخته نمی‌شود؛ با ارتباط و تازگی ساخته می‌شود.","به‌جای «می‌خوای فروشت رو زیاد کنی؟» بگو: «چرا بعضی مشتری‌ها تا مرحله پرداخت می‌رسن اما ناگهان ناپدید می‌شن؟»","سه موقعیت واقعی بنویس که مخاطب هنگام خرید محصولت در آن مکث می‌کند."),
+ Lesson("شناخت عمیق آواتار مخاطب","مخاطب را فراتر از سن و جنسیت بشناس","آواتار یعنی فردی با موقعیت، هدف، ترس، تجربه قبلی، مانع و زبان مشخص. به‌جای «صاحبان پیج»، موقعیت رفتاری تعریف کن.","«فروشنده‌ای که هر روز استوری می‌گذارد اما بیشتر سفارش‌ها فقط از تخفیف می‌آیند» یک آواتار قابل استفاده است.","یک مخاطب را در یک روز کاری واقعی توصیف کن."),
+ Lesson("استخراج دردهای آشکار و پنهان","از شکایت سطحی به ریشه مسئله برس","درد آشکار چیزی است که مخاطب بیان می‌کند؛ درد پنهان پیامد احساسی یا عملی آن است. با پرسش «این مشکل چه چیزی را از او می‌گیرد؟» به ریشه نزدیک شو. درد را از تجربه مشتری استخراج کن.","درد آشکار: بازدید استوری کم است. پیامد: فروشنده نمی‌داند تلاش روزانه‌اش به سفارش تبدیل می‌شود یا نه.","برای یک محصول پنج درد و پیامد واقعی هرکدام را بنویس."),
+ Lesson("استخراج خواسته و نتیجه مطلوب","نتیجه‌ای را بفروش که مخاطب واقعاً می‌خواهد","خواسته فقط ویژگی محصول نیست. مخاطب ممکن است محصولی بخواهد تا زمان آزاد کند، ریسک را کم کند یا کارش را ساده‌تر کند. خواسته را قابل مشاهده بنویس.","به‌جای «آموزش کامل تولید محتوا»، بگو: «بدانی فردا چه استوری‌ای منتشر کنی که به سؤال مشتری جواب بدهد.»","سه نتیجه ملموس بعد از استفاده از محصول بنویس."),
+ Lesson("زاویه‌سازی خلاقانه","یک مسئله را از نگاه غیرمنتظره ببین","زاویه برداشت تازه‌ای از مسئله است؛ نه عوض‌کردن چند کلمه. از تضاد، علت پنهان، هزینه نادیده‌گرفته‌شده، نشانه غیرعادی و باور اشتباه استفاده کن.","زاویه تازه: «شاید مشکل کمبود محتوا نیست؛ شاید هر روز همان سؤال بی‌جواب مشتری را تکرار می‌کنی.»","برای یک درد پنج زاویه متفاوت بنویس."),
+ Lesson("قلاب درد و مسئله","درد را ملموس کن، نه کلیشه‌ای","قلاب درد باید موقعیت، اصطکاک یا پیامد مشخصی نشان دهد. از عبارت‌های کلی فاصله بگیر. جزئیات کوچک زندگی مخاطب حس واقعی‌بودن می‌سازند.","«سه بار قیمت رو برای مشتری فرستادی؛ هر سه بار پیام رو دید و دیگه جواب نداد؟»","یک درد کلیشه‌ای را به سه موقعیت قابل تصور تبدیل کن."),
+ Lesson("قلاب کنجکاوی و شکاف اطلاعاتی","سؤال مشخصی بساز که پاسخ آن ارزشمند باشد","کنجکاوی زمانی شکل می‌گیرد که مخاطب یک فاصله اطلاعاتی معنادار ببیند. سؤال مبهم یا وعده توخالی کافی نیست. سرنخ بده و پاسخ را در ادامه محتوا ارائه کن.","«یک جمله در توضیحات محصولت هست که ممکنه مشتری رو قبل از پرسیدن قیمت منصرف کنه؛ کدوم جمله؟»","سه سؤال بنویس که پاسخشان در ادامه محتوا داده شود."),
+ Lesson("قلاب تضاد و غافلگیری","باور رایج را با دلیل به چالش بکش","تضاد زمانی مؤثر است که دو برداشت متفاوت کنار هم قرار بگیرند و مخاطب دلیل تفاوت را بخواهد. صرفاً خلاف‌گویی نکن؛ توضیح مستند لازم است.","«بیشتر استوری گذاشتن همیشه به معنی فروش بیشتر نیست؛ گاهی فقط خستگی مخاطب رو بیشتر می‌کنه.»","یک توصیه رایج را پیدا کن و یک استثنای واقعی برای آن بنویس."),
+ Lesson("قلاب داستانی و همزادپنداری","مخاطب را وارد یک لحظه واقعی کن","داستان را از لحظه‌ای شروع کن که تنش یا تصمیم وجود دارد. جزئیات صحنه، زمان، گفت‌وگو و انتخاب شخصیت به همزادپنداری کمک می‌کنند.","«ساعت یازده شب بود؛ سفارش فردا هنوز آماده نبود و تازه فهمیدم ابزار اشتباهی انتخاب کرده‌ام.»","یک تجربه واقعی مشتری را در سه جمله روایت کن."),
+ Lesson("مهندسی جمله و زبان طبیعی","جمله را کوتاه، روشن و گفتاری کن","قلاب باید با صدای طبیعی گفته شود. یک جمله را با چند ایده سنگین نکن. کلمات تخصصی را فقط وقتی استفاده کن که آواتار آن‌ها را می‌شناسد.","نسخه سنگین: «بهینه‌سازی فرآیند تبدیل». نسخه طبیعی: «چطور کاری کنیم کسی که سؤال می‌پرسه راحت‌تر سفارش بده؟»","یک قلاب رسمی را مثل گفت‌وگو با دوستت بازنویسی کن."),
+ Lesson("ضدکلیشه و اصالت","از الگو استفاده کن، نه از جمله آماده","عبارت‌هایی مثل «فقط افراد باهوش می‌دانند» یا «این راز را هیچ‌کس نمی‌گوید» بدون دلیل اعتماد را کم می‌کنند. اصالت از جزئیات واقعی و زاویه مشخص می‌آید.","به‌جای «این اشتباه نابودت می‌کنه»، بگو: «وقتی مشتری هنوز تفاوت دو مدل رو نفهمیده، فرستادن لینک پرداخت معمولاً زوده.»","سه شروع کلیشه‌ای را با مشاهده واقعی جایگزین کن."),
+ Lesson("قلاب در زنجیره کمپین","شروع را به مسیر متقاعدسازی وصل کن","قلاب روز اول نباید وعده‌ای بدهد که روزهای بعد رها شود. هر روز یک باور، مانع یا سؤال را جلو می‌برد. بکوب مسئله را روشن می‌کند، امید امکان حل را نشان می‌دهد، پل مسیر را معرفی می‌کند و CTA اقدام بعدی را مشخص می‌کند.","روز اول مسئله؛ روز دوم مانع ذهنی؛ روز سوم راه اصلاح؛ روز چهارم نمونه و اعتماد؛ روز پنجم پیشنهاد و رفع ابهام.","برای محصولت یک زنجیره چهارروزه بنویس."),
+ Lesson("تحلیل عملکرد و بهبود","قلاب را با داده واقعی اصلاح کن","بازدید به‌تنهایی معیار کافی نیست. نرخ نگهداشت، پاسخ، کلیک، دایرکت و تبدیل را کنار هم ببین. یک متغیر را در هر آزمایش تغییر بده. امتیاز داخلی موتور پیش‌بینی قطعی فروش نیست.","اگر شروعی بازدید خوبی دارد اما پاسخ کمی می‌گیرد، شاید کنجکاوی ساخته ولی دعوت یا ارتباط کافی نداشته است.","برای سه استوری اخیر بازدید، پاسخ و اقدام را ثبت کن.")
+)
+
+private val formulas = listOf(
+ Formula("درد + پیامد پنهان","وقتی [موقعیت واقعی] اتفاق می‌افتد، [پیامد ناخواسته] را تجربه می‌کنی؟","برای مخاطبی که مسئله را می‌شناسد اما هزینه ادامه آن را کامل ندیده است.","وقتی مشتری فقط قیمت می‌پرسه و می‌ره، شاید مسئله فقط قیمت نباشه؛ شاید هنوز دلیل انتخاب تو رو ندیده."),
+ Formula("کنجکاوی با سرنخ","یک [جزئیات مشخص] وجود دارد که باعث [نتیجه] می‌شود؛ آن چیست؟","وقتی پاسخ در ادامه محتوا ارائه می‌شود و سرنخ واقعی داری.","یک بخش از صفحه محصولت هست که قبل از دایرکت، اعتماد مشتری رو کم می‌کنه؛ کجاست؟"),
+ Formula("باور رایج + تضاد","همه فکر می‌کنند [باور رایج]؛ اما در موقعیت [شرط واقعی]، [برداشت دقیق‌تر].","برای اصلاح یک باور اشتباه با توضیح و مثال معتبر.","همیشه استوری بیشتر جواب نمی‌ده؛ وقتی پیام هر روز تکراریه، تعداد بیشتر فقط تکرار رو زیاد می‌کنه."),
+ Formula("شروع از لحظه داستان","ساعت/روز [زمان] بود؛ [اتفاق ملموس] و من تازه فهمیدم [کشف].","برای روایت تجربه واقعی، کیس مشتری و محتوای همزادپندارانه.","ساعت تحویل سفارش بود؛ بسته‌بندی آماده بود اما یک قطعه کوچک نبود و کل ارسال عقب افتاد."),
+ Formula("اشتباه + هزینه","اگر هنگام [کار مشخص] این اشتباه را انجام بدهی، [هزینه واقعی] را می‌پردازی.","برای آموزش، هشدار و نشان‌دادن هزینه یک رفتار قابل اصلاح.","اگر قبل از فهمیدن نیاز مشتری فقط کاتالوگ بفرستی، ممکنه مکالمه رو خودت متوقف کنی."),
+ Formula("نشانه غیرمنتظره","اگر [نشانه مشخص] را می‌بینی، شاید علت اصلی [فرض متفاوت] باشد.","برای مطرح‌کردن علت پنهان بدون ادعای قطعی.","اگر مخاطب استوری رو می‌بینه اما دایرکت نمی‌ده، شاید هنوز سؤال اصلیش بی‌جواب مونده."),
+ Formula("قبل و بعد ملموس","از [وضعیت فعلی قابل مشاهده] به [نتیجه ملموس]؛ با تغییر [عامل مشخص].","برای نمایش نتیجه واقعی و قابل اثبات؛ نه وعده تضمینی.","از توضیح‌های پراکنده به یک پاسخ روشن برای سؤال‌های پرتکرار مشتری؛ با مرتب‌کردن محتوای محصول."),
+ Formula("سؤال انتخابی","وقتی بین [گزینه الف] و [گزینه ب] گیر می‌کنی، کدام معیار باید تصمیم را روشن کند؟","برای آموزش تصمیم‌گیری و درگیرکردن مخاطب در انتخاب.","برای خرید کفش دویدن، ظاهر مهم‌تره یا ثبات پا در مسیر؟ معیار درست به نوع استفاده بستگی داره."),
+ Formula("هزینه پنهان تعویق","عقب‌انداختن [اقدام] فقط [هزینه ظاهری] نیست؛ ممکن است [پیامد واقعی] را هم بسازد.","برای فوریت منطقی، فقط وقتی پیامد قابل دفاع است.","عقب‌انداختن پاسخ به مشتری فقط یک پیام بی‌جواب نیست؛ ممکنه فرصت فهمیدن دلیل تردیدش رو هم از دست بدی."),
+ Formula("آزمایش و مشاهده","برای [مدت/تعداد]، [روش] را امتحان کردم؛ چیزی که دیدم [مشاهده واقعی] بود.","برای محتوای تجربه‌محور؛ نتیجه باید واقعی و قابل تکرار باشد.","در سه استوری، یک بار ویژگی محصول و یک بار کاربرد واقعی رو توضیح دادم؛ تفاوت پاسخ‌ها ارزش بررسی داشت.")
+)
+private val campaignDays = listOf("روز ۱ | بکوب: مسئله و درد","روز ۲ | امید: امکان تغییر","روز ۳ | پل: معرفی مسیر","روز ۴ | اعتماد و اثبات","روز ۵ | رفع ابهام و آماده‌سازی خرید","روز ۶ | فروش و اقدام")
 
 class MainActivity : ComponentActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setContent {
-            CompositionLocalProvider(
-                LocalLayoutDirection provides LayoutDirection.Rtl
-            ) {
-                ArvanApp()
-            }
-        }
-    }
+ override fun onCreate(savedInstanceState: Bundle?) {
+  super.onCreate(savedInstanceState)
+  setContent { CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) { ArvanApp() } }
+ }
 }
 
 @Composable
-fun ArvanApp() {
-    var page by remember { mutableStateOf("home") }
-
-    MaterialTheme(
-        colorScheme = darkColorScheme(
-            primary = Purple,
-            background = Space,
-            surface = Deep
-        )
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        listOf(
-                            Color(0xFF080B20),
-                            Color(0xFF11112F),
-                            Color(0xFF090D22)
-                        )
-                    )
-                )
-        ) {
-            // فضاسازی پس زمینه
-            Box(
-                Modifier
-                    .size(260.dp)
-                    .offset(x = (-150).dp, y = 100.dp)
-                    .background(
-                        Brush.radialGradient(
-                            listOf(
-                                Purple.copy(alpha = 0.19f),
-                                Color.Transparent
-                            )
-                        )
-                    )
-            )
-
-            Box(
-                Modifier
-                    .size(240.dp)
-                    .align(Alignment.BottomEnd)
-                    .background(
-                        Brush.radialGradient(
-                            listOf(
-                                Blue.copy(alpha = 0.18f),
-                                Color.Transparent
-                            )
-                        )
-                    )
-            )
-
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 18.dp)
-            ) {
-                Spacer(Modifier.height(18.dp))
-                Header()
-
-                Spacer(Modifier.height(25.dp))
-
-                when (page) {
-                    "home" -> {
-                        HeroSection()
-
-                        Spacer(Modifier.height(25.dp))
-
-                        SectionTitle(
-                            "مرکز فرماندهی",
-                            "تمام ابزارهای مهندسی قلاب در یکجا"
-                        )
-
-                        Spacer(Modifier.height(16.dp))
-
-                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            NeonCard(
-                                "موتور تولید قلاب",
-                                "ساخت قلاب تخصصی",
-                                "✦",
-                                Purple,
-                                Modifier.weight(1f)
-                            ) { page = "engine" }
-
-                            NeonCard(
-                                "آکادمی آموزش",
-                                "یادگیری و پیشرفت",
-                                "◈",
-                                Blue,
-                                Modifier.weight(1f)
-                            ) { page = "academy" }
-                        }
-
-                        Spacer(Modifier.height(12.dp))
-
-                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            NeonCard(
-                                "بانک فرمول‌ها",
-                                "الگوهای حرفه‌ای",
-                                "✧",
-                                Gold,
-                                Modifier.weight(1f)
-                            ) { page = "formulas" }
-
-                            NeonCard(
-                                "کارگاه کمپین",
-                                "از قلاب تا فروش",
-                                "⌘",
-                                Cyan,
-                                Modifier.weight(1f)
-                            ) { page = "campaign" }
-                        }
-
-                        Spacer(Modifier.height(22.dp))
-                        PremiumBanner()
-                    }
-
-                    "engine" -> HookEngine { page = "home" }
-
-                    "academy" -> InfoPage(
-                        "آکادمی آموزش",
-                        "مسیر یادگیری مهندسی توجه",
-                        listOf(
-                            "روان‌شناسی توجه و اثرگذاری",
-                            "شناخت عمیق آواتار مخاطب",
-                            "استخراج دردها و خواسته‌ها",
-                            "زاویه‌سازی خلاقانه",
-                            "انواع قلاب و ساختار جمله",
-                            "مهندسی قلاب‌های کمپینی",
-                            "تحلیل و بهبود عملکرد"
-                        )
-                    ) { page = "home" }
-
-                    "formulas" -> InfoPage(
-                        "بانک فرمول‌ها",
-                        "کتابخانه ساخت قلاب",
-                        listOf(
-                            "قلاب درد و مسئله پنهان",
-                            "قلاب کنجکاوی و شکاف اطلاعاتی",
-                            "قلاب تضاد و غافلگیری",
-                            "قلاب داستانی",
-                            "قلاب اشتباه رایج",
-                            "قلاب آزمایش و تجربه",
-                            "قلاب نتیجه و لذت"
-                        )
-                    ) { page = "home" }
-
-                    "campaign" -> InfoPage(
-                        "کارگاه کمپین",
-                        "مهندسی مسیر تبدیل مخاطب",
-                        listOf(
-                            "بکوب: درد یا سؤال",
-                            "امید: امکان حل مسئله",
-                            "پل: معرفی مسیر",
-                            "اقدام: دعوت به اقدام",
-                            "طراحی زنجیره استوری",
-                            "ساختار وارم‌آپ و فروش"
-                        )
-                    ) { page = "home" }
-                }
-
-                Spacer(Modifier.height(35.dp))
-                Footer()
-                Spacer(Modifier.height(20.dp))
-            }
-        }
-    }
-}
-
-@Composable
-fun Header() {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        Column {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    "ARVAN",
-                    color = Gold,
-                    fontSize = 23.sp,
-                    fontWeight = FontWeight.Black
-                )
-                Spacer(Modifier.width(6.dp))
-                Text(
-                    "✦",
-                    color = Purple,
-                    fontSize = 20.sp
-                )
-            }
-            Text(
-                "HOOK ENGINE",
-                color = White,
-                fontSize = 17.sp,
-                fontWeight = FontWeight.ExtraBold,
-                letterSpacing = 2.sp
-            )
-            Text(
-                "CREATE • ANALYZE • GROW",
-                color = Muted,
-                fontSize = 8.sp,
-                letterSpacing = 2.sp
-            )
-        }
-
-        Box(
-            modifier = Modifier
-                .size(49.dp)
-                .border(
-                    1.dp,
-                    Purple.copy(alpha = 0.7f),
-                    RoundedCornerShape(17.dp)
-                )
-                .background(
-                    Brush.linearGradient(
-                        listOf(Deep, Purple.copy(alpha = 0.3f))
-                    ),
-                    RoundedCornerShape(17.dp)
-                ),
-            contentAlignment = Alignment.Center
-        ) {
-            Text("✧", color = Gold, fontSize = 27.sp)
-        }
-    }
-}
-
-@Composable
-fun HeroSection() {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(28.dp))
-            .background(
-                Brush.linearGradient(
-                    listOf(
-                        Color(0xFF252052),
-                        Color(0xFF151B43),
-                        Color(0xFF102C54)
-                    )
-                )
-            )
-            .border(
-                1.dp,
-                Brush.linearGradient(
-                    listOf(Purple, Blue, Cyan.copy(alpha = 0.5f))
-                ),
-                RoundedCornerShape(28.dp)
-            )
-            .padding(20.dp)
-    ) {
-        Column {
-            Text(
-                "✦  ARVAN INTELLIGENCE",
-                color = Cyan,
-                fontSize = 10.sp,
-                letterSpacing = 2.sp,
-                fontWeight = FontWeight.Bold
-            )
-            Spacer(Modifier.height(13.dp))
-            Text(
-                "فرماندهی دنیای قلاب‌نویسی",
-                color = White,
-                fontSize = 22.sp,
-                fontWeight = FontWeight.ExtraBold
-            )
-            Spacer(Modifier.height(8.dp))
-            Text(
-                "اینجا توجه مخاطب مهندسی می‌شود.",
-                color = Muted,
-                fontSize = 13.sp
-            )
-            Spacer(Modifier.height(19.dp))
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(
-                    Modifier
-                        .size(8.dp)
-                        .background(Cyan, RoundedCornerShape(50))
-                )
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    "HOOK ENGINE READY",
-                    color = Cyan,
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 1.sp
-                )
-            }
-        }
-    }
-}
-
-@Composable
-fun SectionTitle(title: String, subtitle: String) {
-    Column {
-        Text(
-            title,
-            color = White,
-            fontSize = 21.sp,
-            fontWeight = FontWeight.ExtraBold
-        )
-        Spacer(Modifier.height(5.dp))
-        Text(subtitle, color = Muted, fontSize = 11.sp)
-    }
-}
-
-@Composable
-fun NeonCard(
-    title: String,
-    subtitle: String,
-    symbol: String,
-    accent: Color,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit
-) {
-    Box(
-        modifier = modifier
-            .height(166.dp)
-            .clip(RoundedCornerShape(23.dp))
-            .background(
-                Brush.linearGradient(
-                    listOf(
-                        accent.copy(alpha = 0.24f),
-                        Color(0xFF171B39),
-                        Color(0xFF10152B)
-                    )
-                )
-            )
-            .border(
-                1.dp,
-                Brush.linearGradient(
-                    listOf(
-                        accent.copy(alpha = 0.9f),
-                        accent.copy(alpha = 0.15f)
-                    )
-                ),
-                RoundedCornerShape(23.dp)
-            )
-            .clickable { onClick() }
-            .padding(13.dp)
-    ) {
-        Column(
-            modifier = Modifier.fillMaxSize(),
-            verticalArrangement = Arrangement.SpaceBetween
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(48.dp)
-                    .background(
-                        Brush.radialGradient(
-                            listOf(
-                                accent.copy(alpha = 0.48f),
-                                accent.copy(alpha = 0.08f)
-                            )
-                        ),
-                        RoundedCornerShape(16.dp)
-                    )
-                    .border(
-                        1.dp,
-                        accent.copy(alpha = 0.7f),
-                        RoundedCornerShape(16.dp)
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    symbol,
-                    color = White,
-                    fontSize = 27.sp,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-
-            Column {
-                Text(
-                    title,
-                    color = White,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold
-                )
-                Spacer(Modifier.height(5.dp))
-                Text(
-                    subtitle,
-                    color = Muted,
-                    fontSize = 10.sp
-                )
-                Spacer(Modifier.height(7.dp))
-                Text(
-                    "ورود به بخش  ←",
-                    color = accent,
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-        }
-    }
-}
-
-@Composable
-fun PremiumBanner() {
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
-            .background(
-                Brush.horizontalGradient(
-                    listOf(
-                        Color(0xFF39205C),
-                        Color(0xFF172D54)
-                    )
-                )
-            )
-            .border(
-                1.dp,
-                Purple.copy(alpha = 0.5f),
-                RoundedCornerShape(20.dp)
-            )
-            .padding(17.dp)
-    ) {
-        Column {
-            Text(
-                "✦  THINK DIFFERENTLY",
-                color = Gold,
-                fontSize = 10.sp,
-                fontWeight = FontWeight.Bold
-            )
-            Spacer(Modifier.height(8.dp))
-            Text(
-                "قلاب خوب فقط یک جمله نیست؛",
-                color = White,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold
-            )
-            Text(
-                "شروع یک مسیر متقاعدسازی است.",
-                color = Muted,
-                fontSize = 13.sp
-            )
-        }
-    }
-}
-
-@Composable
-fun HookEngine(onBack: () -> Unit) {
-    var product by remember { mutableStateOf("") }
-    var audience by remember { mutableStateOf("") }
-    var pain by remember { mutableStateOf("") }
-    var desire by remember { mutableStateOf("") }
-    var result by remember { mutableStateOf(listOf<String>()) }
-    var error by remember { mutableStateOf(false) }
-
-    PageTop("موتور تولید قلاب", "HOOK GENERATION SYSTEM", onBack)
-
-    Spacer(Modifier.height(15.dp))
-
-    Text(
-        "اطلاعات کسب‌وکار و مخاطب را وارد کن.",
-        color = Muted,
-        fontSize = 13.sp
-    )
-
-    Spacer(Modifier.height(15.dp))
-
-    InputField("محصول یا خدمت", product) { product = it }
-    InputField("آواتار مخاطب", audience) { audience = it }
-    InputField("درد اصلی مخاطب", pain) { pain = it }
-    InputField("خواسته یا نتیجه مطلوب", desire) { desire = it }
-
-    Spacer(Modifier.height(15.dp))
-
-    Button(
-        onClick = {
-            error = product.isBlank() ||
-                    audience.isBlank() ||
-                    pain.isBlank()
-
-            result = if (!error) {
-                listOf(
-                    "شاید مشکل $audience این نباشه که $product رو نداره؛ شاید هنوز راه حل «$pain» رو پیدا نکرده.",
-                    "اگر $audience از «$pain» خسته شده، وقتشه یک مسیر متفاوت برای رسیدن به ${desire.ifBlank { "نتیجه بهتر" }} ببینه.",
-                    "تصور کن بتونی بدون درگیری همیشگی با «$pain»، از $product برای رسیدن به نتیجه دلخواهت استفاده کنی."
-                )
-            } else emptyList()
-        },
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(54.dp),
-        shape = RoundedCornerShape(17.dp),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = Purple,
-            contentColor = White
-        )
-    ) {
-        Text(
-            "✦  تولید قلاب",
-            fontSize = 16.sp,
-            fontWeight = FontWeight.Bold
-        )
-    }
-
-    if (error) {
-        Text(
-            "محصول، مخاطب و درد مخاطب را وارد کن.",
-            color = Color(0xFFFF7777),
-            modifier = Modifier.padding(top = 8.dp)
-        )
-    }
-
-    if (result.isNotEmpty()) {
-        Spacer(Modifier.height(22.dp))
-        Text(
-            "نتایج تولیدشده",
-            color = Gold,
-            fontSize = 19.sp,
-            fontWeight = FontWeight.Bold
-        )
-
-        result.forEachIndexed { index, hook ->
-            ResultCard(index + 1, hook)
-        }
-    }
-}
-
-@Composable
-fun InputField(
-    label: String,
-    value: String,
-    onChange: (String) -> Unit
-) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = onChange,
-        label = { Text(label) },
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 5.dp),
-        shape = RoundedCornerShape(15.dp),
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = Purple,
-            unfocusedBorderColor = Muted.copy(alpha = 0.4f),
-            focusedLabelColor = Cyan,
-            cursorColor = Cyan,
-            focusedTextColor = White,
-            unfocusedTextColor = White
-        )
-    )
-}
-
-@Composable
-fun ResultCard(number: Int, hook: String) {
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .padding(vertical = 7.dp)
-            .clip(RoundedCornerShape(18.dp))
-            .background(
-                Brush.linearGradient(
-                    listOf(
-                        Color(0xFF25204B),
-                        Color(0xFF151B38)
-                    )
-                )
-            )
-            .border(
-                1.dp,
-                Purple.copy(alpha = 0.5f),
-                RoundedCornerShape(18.dp)
-            )
-            .padding(16.dp)
-    ) {
-        Column {
-            Text(
-                "HOOK 0$number",
-                color = Gold,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Bold
-            )
-            Spacer(Modifier.height(9.dp))
-            Text(
-                hook,
-                color = White,
-                fontSize = 14.sp,
-                lineHeight = 25.sp
-            )
-        }
-    }
-}
-
-@Composable
-fun InfoPage(
-    title: String,
-    subtitle: String,
-    items: List<String>,
-    onBack: () -> Unit
-) {
-    PageTop(title, "ARVAN KNOWLEDGE CENTER", onBack)
-
-    Spacer(Modifier.height(8.dp))
-    Text(subtitle, color = Muted, fontSize = 13.sp)
+private fun ArvanApp() {
+ val context = LocalContext.current
+ val prefs = remember { context.getSharedPreferences("arvan_engine", Context.MODE_PRIVATE) }
+ var page by remember { mutableStateOf("home") }
+ var light by remember { mutableStateOf(prefs.getBoolean("light_mode", false)) }
+ var lessonIndex by remember { mutableIntStateOf(-1) }
+ var formulaIndex by remember { mutableIntStateOf(-1) }
+ var completed by remember { mutableStateOf(prefs.getStringSet("completed_lessons", emptySet())?.toSet() ?: emptySet()) }
+ var history by remember { mutableStateOf(prefs.getString("hook_history", "") ?: "") }
+ val panel = if (light) LightPanel else Panel
+ val ink = if (light) LightText else White
+ val muted = if (light) LightMuted else Muted
+ MaterialTheme(colorScheme = if (light) lightColorScheme(primary = Purple, background = LightBg, surface = panel) else darkColorScheme(primary = Purple, background = Space, surface = panel)) {
+  Box(Modifier.fillMaxSize().background(Brush.verticalGradient(if (light) listOf(Color(0xFFF7F7FF), LightBg) else listOf(Space, Color(0xFF11112F), Color(0xFF090D22))))) {
+   Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 17.dp)) {
     Spacer(Modifier.height(18.dp))
-
-    items.forEachIndexed { index, item ->
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .padding(vertical = 6.dp)
-                .clip(RoundedCornerShape(17.dp))
-                .background(
-                    Brush.horizontalGradient(
-                        listOf(
-                            Color(0xFF24204C),
-                            Color(0xFF151B36)
-                        )
-                    )
-                )
-                .border(
-                    1.dp,
-                    Blue.copy(alpha = 0.35f),
-                    RoundedCornerShape(17.dp)
-                )
-                .padding(17.dp)
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    "%02d".format(index + 1),
-                    color = Cyan,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold
-                )
-                Spacer(Modifier.width(13.dp))
-                Text(
-                    item,
-                    color = White,
-                    fontSize = 14.sp
-                )
-            }
-        }
+    Header(light, ink, muted) { light = !light; prefs.edit().putBoolean("light_mode", light).apply() }
+    Spacer(Modifier.height(18.dp))
+    when (page) {
+     "home" -> HomePage(panel, ink, muted, completed.size, history.lineSequence().count { it.isNotBlank() }) { page = it }
+     "engine" -> HookEngine(panel, ink, muted, history, onSave = { value ->
+      val updated = (value + "\n" + history).lineSequence().filter { it.isNotBlank() }.distinct().take(80).joinToString("\n")
+      history = updated
+      prefs.edit().putString("hook_history", updated).apply()
+     }, onBack = { page = "home" })
+     "academy" -> if (lessonIndex >= 0) LessonDetail(lessons[lessonIndex], lessonIndex, panel, ink, muted, completed.contains(lessonIndex.toString()), onComplete = {
+      completed = completed + lessonIndex.toString()
+      prefs.edit().putStringSet("completed_lessons", completed).apply()
+     }, onBack = { lessonIndex = -1 }) else AcademyPage(panel, ink, muted, completed, { lessonIndex = it }, { page = "home" })
+     "formulas" -> if (formulaIndex >= 0) FormulaDetail(formulas[formulaIndex], panel, ink, muted, context, { formulaIndex = -1 }) else FormulaPage(panel, ink, muted, { formulaIndex = it }, { page = "home" })
+     "campaign" -> CampaignPage(panel, ink, muted, context, { page = "home" })
+     "history" -> HistoryPage(panel, ink, muted, history, { history = ""; prefs.edit().putString("hook_history", "").apply() }, context, { page = "home" })
     }
+    Spacer(Modifier.height(26.dp))
+    Footer(muted)
+    Spacer(Modifier.height(20.dp))
+   }
+  }
+ }
 }
 
 @Composable
-fun PageTop(title: String, subtitle: String, onBack: () -> Unit) {
-    Column {
-        TextButton(onClick = onBack) {
-            Text("← بازگشت به مرکز فرماندهی", color = Cyan)
-        }
-        Text(
-            title,
-            color = White,
-            fontSize = 23.sp,
-            fontWeight = FontWeight.ExtraBold
-        )
-        Text(
-            subtitle,
-            color = Purple,
-            fontSize = 9.sp,
-            letterSpacing = 2.sp
-        )
-    }
+private fun Header(light: Boolean, ink: Color, muted: Color, toggle: () -> Unit) {
+ Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+  Row(verticalAlignment = Alignment.CenterVertically) {
+   Box(Modifier.size(49.dp).clip(RoundedCornerShape(17.dp)).background(Brush.linearGradient(listOf(Purple, Blue, Color(0xFF252052)))).border(1.dp, Gold, RoundedCornerShape(17.dp)), contentAlignment = Alignment.Center) {
+    Text("A", color = Color.White, fontSize = 31.sp, fontWeight = FontWeight.Black)
+    Box(Modifier.size(8.dp).align(Alignment.TopEnd).offset((-5).dp, 5.dp).background(Gold, CircleShape))
+   }
+   Spacer(Modifier.width(10.dp))
+   Column {
+    Text("ARVAN", color = Gold, fontSize = 22.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
+    Text("HOOK ENGINE", color = ink, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 2.sp)
+    Text("CREATE • ANALYZE • GROW", color = muted, fontSize = 8.sp, letterSpacing = 1.2.sp)
+   }
+  }
+  Surface(onClick = toggle, shape = CircleShape, color = if (light) Color(0xFFE5E1F7) else Color(0xFF29234B), border = BorderStroke(1.dp, Purple.copy(alpha = .6f))) {
+   Text(if (light) "☾" else "☼", Modifier.padding(horizontal = 14.dp, vertical = 10.dp), color = Gold, fontSize = 20.sp)
+  }
+ }
 }
 
 @Composable
-fun Footer() {
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text("✦  ARVAN HOOK ENGINE  ✦", color = Gold, fontSize = 10.sp)
-        Spacer(Modifier.height(5.dp))
-        Text(
-            "ENGINEER ATTENTION • CREATE IMPACT",
-            color = Muted,
-            fontSize = 8.sp,
-            letterSpacing = 1.sp
-        )
-    }
+private fun HomePage(panel: Color, ink: Color, muted: Color, done: Int, saved: Int, go: (String) -> Unit) {
+ Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(27.dp)).background(Brush.linearGradient(listOf(Color(0xFF292052), Color(0xFF17264C), Color(0xFF0D3B53)))).border(1.dp, Brush.linearGradient(listOf(Purple, Blue, Cyan)), RoundedCornerShape(27.dp)).padding(20.dp)) {
+  Column {
+   Text("✦  ARVAN INTELLIGENCE", color = Cyan, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+   Spacer(Modifier.height(12.dp))
+   Text("فرماندهی دنیای قلاب‌نویسی", color = White, fontSize = 22.sp, fontWeight = FontWeight.Black)
+   Spacer(Modifier.height(7.dp))
+   Text("از شناخت مخاطب تا طراحی مسیر متقاعدسازی", color = Muted, fontSize = 12.sp)
+   Spacer(Modifier.height(16.dp))
+   Text("●  ENGINE READY  •  OFFLINE", color = Cyan, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+  }
+ }
+ Spacer(Modifier.height(20.dp))
+ Text("مرکز فرماندهی", color = ink, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+ Text("ابزارهای اصلی آروان", color = muted, fontSize = 11.sp)
+ Spacer(Modifier.height(13.dp))
+ Row(horizontalArrangement = Arrangement.spacedBy(11.dp)) {
+  DashCard("موتور تولید قلاب","۱۲ زاویه تخصصی","✦",Purple,Modifier.weight(1f)) { go("engine") }
+  DashCard("آکادمی آموزش","۱۳ درس کاربردی","◈",Blue,Modifier.weight(1f)) { go("academy") }
+ }
+ Spacer(Modifier.height(11.dp))
+ Row(horizontalArrangement = Arrangement.spacedBy(11.dp)) {
+  DashCard("بانک فرمول‌ها","۱۰ الگوی مهندسی","✧",Gold,Modifier.weight(1f)) { go("formulas") }
+  DashCard("کارگاه کمپین","طراحی ۶ روزه","⌘",Cyan,Modifier.weight(1f)) { go("campaign") }
+ }
+ Spacer(Modifier.height(11.dp))
+ DashCard("تاریخچه قلاب‌ها","$saved خروجی ذخیره‌شده","▤",Purple,Modifier.fillMaxWidth()) { go("history") }
+ Spacer(Modifier.height(17.dp))
+ Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+  Stat("پیشرفت آکادمی","$done / 13",panel,ink,muted,Modifier.weight(1f))
+  Stat("زاویه‌های تولید","۱۲ مسیر",panel,ink,muted,Modifier.weight(1f))
+ }
+ Spacer(Modifier.height(18.dp))
+ Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Brush.horizontalGradient(listOf(Color(0xFF38235D), Color(0xFF18334E)))).padding(17.dp)) {
+  Column {
+   Text("THE ARVAN PRINCIPLE", color = Gold, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+   Spacer(Modifier.height(7.dp))
+   Text("قلاب خوب فقط یک جمله نیست؛ شروع یک مسیر متقاعدسازی است.", color = White, fontSize = 15.sp, fontWeight = FontWeight.Bold, lineHeight = 24.sp)
+  }
+ }
+}
+
+@Composable
+private fun DashCard(title: String, subtitle: String, symbol: String, accent: Color, modifier: Modifier = Modifier, click: () -> Unit) {
+ Surface(onClick = click, modifier = modifier.height(142.dp), shape = RoundedCornerShape(22.dp), color = Color(0xFF171B39), border = BorderStroke(1.dp, accent.copy(alpha = .6f)), shadowElevation = 7.dp) {
+  Column(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(accent.copy(alpha = .19f), Color(0xFF171B39), Color(0xFF10152B))).padding(13.dp), verticalArrangement = Arrangement.SpaceBetween) {
+   Box(Modifier.size(43.dp).clip(RoundedCornerShape(14.dp)).background(accent.copy(alpha = .2f)).border(1.dp, accent.copy(alpha = .7f), RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) { Text(symbol, color = White, fontSize = 24.sp, fontWeight = FontWeight.Bold) }
+   Column {
+    Text(title, color = White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+    Spacer(Modifier.height(4.dp))
+    Text(subtitle, color = Muted, fontSize = 10.sp)
+   }
+  }
+ }
+}
+
+@Composable
+private fun Stat(title: String, value: String, panel: Color, ink: Color, muted: Color, modifier: Modifier) {
+ Column(modifier.clip(RoundedCornerShape(16.dp)).background(panel).border(1.dp, Purple.copy(alpha = .25f), RoundedCornerShape(16.dp)).padding(13.dp)) {
+  Text(title, color = muted, fontSize = 10.sp)
+  Spacer(Modifier.height(5.dp))
+  Text(value, color = ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+ }
+}
+
+@Composable
+private fun HookEngine(panel: Color, ink: Color, muted: Color, history: String, onSave: (String) -> Unit, onBack: () -> Unit) {
+ val context = LocalContext.current
+ var product by remember { mutableStateOf("") }
+ var audience by remember { mutableStateOf("") }
+ var pain by remember { mutableStateOf("") }
+ var desire by remember { mutableStateOf("") }
+ var count by remember { mutableIntStateOf(10) }
+ var results by remember { mutableStateOf(emptyList<HookResult>()) }
+ var message by remember { mutableStateOf("") }
+ PageHeader("موتور تولید قلاب","EXPERT HOOK GENERATOR",onBack,ink)
+ Text("اطلاعات واقعی محصول و مخاطب را وارد کن تا خروجی‌ها زاویه‌های متفاوت داشته باشند.",color=muted,fontSize=12.sp,lineHeight=21.sp)
+ Spacer(Modifier.height(13.dp))
+ InputField("محصول یا خدمت",product,{product=it},panel,ink)
+ InputField("آواتار دقیق مخاطب",audience,{audience=it},panel,ink)
+ InputField("درد یا مانع اصلی",pain,{pain=it},panel,ink)
+ InputField("خواسته یا نتیجه مطلوب (اختیاری)",desire,{desire=it},panel,ink)
+ Spacer(Modifier.height(8.dp))
+ Text("تعداد خروجی",color=ink,fontSize=13.sp,fontWeight=FontWeight.Bold)
+ Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+  listOf(5,10,15,20).forEach { n -> FilterChip(selected=count==n,onClick={count=n},label={Text("$n")},colors=FilterChipDefaults.filterChipColors(selectedContainerColor=Purple,selectedLabelColor=White)) }
+ }
+ Spacer(Modifier.height(10.dp))
+ Button(onClick={
+  if(product.isBlank()||audience.isBlank()||pain.isBlank()) { message="برای تولید دقیق، محصول، مخاطب و درد را کامل کن."; results=emptyList() }
+  else { results=generateHooks(product.trim(),audience.trim(),pain.trim(),desire.trim(),count,history); message="خروجی‌ها با ۱۲ زاویه ساخته شدند. امتیازها معیار داخلی کیفیت و اصالت‌اند." }
+ },modifier=Modifier.fillMaxWidth().height(52.dp),colors=ButtonDefaults.buttonColors(containerColor=Purple),shape=RoundedCornerShape(15.dp)) { Text("✦  تولید $count قلاب تخصصی",color=White,fontWeight=FontWeight.Bold,fontSize=15.sp) }
+ if(message.isNotBlank()) { Spacer(Modifier.height(8.dp)); Text(message,color=if(results.isEmpty()) Color(0xFFFF8A8A) else Cyan,fontSize=11.sp) }
+ if(results.isNotEmpty()) {
+  Spacer(Modifier.height(17.dp))
+  Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
+   Text("نتایج مهندسی‌شده",color=ink,fontSize=18.sp,fontWeight=FontWeight.ExtraBold)
+   Text(results.size.toString()+" قلاب",color=Gold,fontSize=11.sp)
+  }
+  results.forEachIndexed { index,item ->
+   HookCard(index+1,item,panel,ink,onCopy={copyText(context,item.text)},onSave={onSave(item.text);Toast.makeText(context,"در تاریخچه ذخیره شد",Toast.LENGTH_SHORT).show()})
+  }
+ }
+ Spacer(Modifier.height(10.dp))
+ Text("محدودیت علمی: این نسخه موتور قاعده‌محور آفلاین است؛ امتیازها پیش‌بینی قطعی فروش یا جایگزین داده واقعی نیستند.",color=muted,fontSize=10.sp,lineHeight=17.sp)
+}
+
+private fun generateHooks(product:String,audience:String,pain:String,desire:String,count:Int,history:String):List<HookResult> {
+ val outcome=desire.ifBlank{"نتیجه‌ای که دنبالش هستی"}
+ val templates=listOf(
+  "درد ملموس" to "وقتی $audience برای $product وقت می‌گذاره اما هنوز با «$pain» درگیره، دقیقاً کجای مسیر گیر کرده؟",
+  "کنجکاوی" to "یک جزئیات در استفاده از $product هست که می‌تونه تجربه $audience از «$pain» رو تغییر بده؛ اون جزئیات چیه؟",
+  "تضاد" to "شاید راه‌حل «$pain» برای $audience، بیشتر کار کردن با $product نباشه؛ شاید اول باید یک چیز رو متفاوت ببینه.",
+  "داستان" to "تصور کن $audience درست وسط انجام کار با $product متوجه بشه که «$pain» هنوز حل نشده؛ قدم بعدی چیه؟",
+  "اشتباه رایج" to "یکی از اشتباه‌های رایج $audience اینه که موقع روبه‌روشدن با «$pain»، قبل از بررسی علت سراغ راه‌حل بعدی می‌ره.",
+  "نشانه پنهان" to "اگر $audience با وجود استفاده از $product هنوز «$pain» رو تجربه می‌کنه، شاید نشانه مهم‌تری رو نادیده گرفته.",
+  "لذت و نتیجه" to "اگر $audience بتونه با انتخاب درست $product از درگیری با «$pain» کم کنه، چه چیزی در روزش تغییر می‌کنه؟",
+  "همزادپنداری" to "احتمالاً برای $audience آشناست: $product رو آماده کرده، اما درست وقتی کار باید جلو بره، «$pain» دوباره خودش رو نشون می‌ده.",
+  "هزینه تعویق" to "نادیده‌گرفتن «$pain» برای $audience فقط یک دردسر کوچک نیست؛ ممکنه رسیدن به $outcome رو هم عقب بندازه.",
+  "سؤال چالشی" to "اگر $audience همین امروز بخواد از $product نتیجه بهتری بگیره، اول باید «$pain» رو حل کنه یا روش استفاده‌اش رو تغییر بده؟",
+  "آزمایش" to "یک بار به‌جای تکرار روش همیشگی، $product رو با تمرکز روی علت «$pain» بررسی کن؛ چه تفاوتی در نتیجه می‌بینی؟",
+  "زاویه غیرمنتظره" to "شاید مسئله $audience خود $product نباشه؛ شاید انتظاریه که بدون توجه به شرایط واقعی ازش داره."
+ )
+ val prior=history.lineSequence().filter{it.isNotBlank()}.map{normalize(it)}.toList()
+ val chosen=mutableListOf<HookResult>()
+ for(i in 0 until count*3) {
+  val pair=templates[i%templates.size]
+  val shift=i/templates.size
+  val text=when(shift){0->pair.second;1->pair.second.replace("شاید","ممکنه").replace("اگر","وقتی");else->pair.second.replace("دقیقاً","واقعاً").replace("تصور کن","فرض کن")}
+  val norm=normalize(text)
+  val repeated=chosen.any{similarity(normalize(it.text),norm)>.76f}||prior.any{similarity(it,norm)>.82f}
+  if(!repeated) {
+   val quality=scoreHook(text,audience,pain)
+   val originality=(100-(prior.maxOfOrNull{(similarity(it,norm)*100).roundToInt()}?:0)).coerceIn(35,100)
+   chosen.add(HookResult(text,pair.first,quality,originality))
+  }
+  if(chosen.size>=count) break
+ }
+ if(chosen.size<count) templates.forEach { pair ->
+  if(chosen.size<count) {
+   val text=pair.second.replace("شاید","در تجربه واقعی، ممکنه")
+   if(chosen.none{similarity(normalize(it.text),normalize(text))>.72f}) chosen.add(HookResult(text,pair.first,scoreHook(text,audience,pain),70))
+  }
+ }
+ return chosen.take(count)
+}
+private fun normalize(value:String)=value.lowercase().replace("ي","ی").replace("ك","ک").replace(Regex("[^آ-یa-z0-9 ]")," ").replace(Regex("\\s+")," ").trim()
+private fun similarity(a:String,b:String):Float {
+ val x=a.split(" ").filter{it.length>2}.toSet(); val y=b.split(" ").filter{it.length>2}.toSet()
+ if(x.isEmpty()||y.isEmpty()) return 0f
+ return x.intersect(y).size.toFloat()/x.union(y).size.toFloat()
+}
+private fun scoreHook(text:String,audience:String,pain:String):Int {
+ var score=48
+ if(text.contains(audience)) score+=12
+ if(text.contains(pain)) score+=14
+ if(text.length in 65..190) score+=10
+ if(text.contains("?")) score+=7
+ if(listOf("شاید","اگر","تصور","وقتی","احتمالاً").any{text.contains(it)}) score+=5
+ return score.coerceIn(35,96)
+}
+
+@Composable
+private fun HookCard(number:Int,item:HookResult,panel:Color,ink:Color,onCopy:()->Unit,onSave:()->Unit) {
+ Column(Modifier.fillMaxWidth().padding(top=9.dp).clip(RoundedCornerShape(18.dp)).background(panel).border(1.dp,Purple.copy(alpha=.3f),RoundedCornerShape(18.dp)).padding(14.dp)) {
+  Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
+   Text("HOOK "+number.toString().padStart(2,'0'),color=Gold,fontSize=10.sp,fontWeight=FontWeight.Bold)
+   Text(item.angle,color=Cyan,fontSize=10.sp)
+  }
+  Spacer(Modifier.height(9.dp))
+  Text(item.text,color=ink,fontSize=14.sp,lineHeight=25.sp)
+  Spacer(Modifier.height(10.dp))
+  Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) { Pill("کیفیت "+item.score,Purple); Pill("اصالت "+item.originality,Cyan) }
+  Spacer(Modifier.height(8.dp))
+  Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+   OutlinedButton(onClick=onCopy,modifier=Modifier.weight(1f),border=BorderStroke(1.dp,Blue),contentPadding=PaddingValues(5.dp)){Text("کپی",color=ink,fontSize=11.sp)}
+   OutlinedButton(onClick=onSave,modifier=Modifier.weight(1f),border=BorderStroke(1.dp,Gold),contentPadding=PaddingValues(5.dp)){Text("ذخیره",color=ink,fontSize=11.sp)}
+  }
+ }
+}
+@Composable private fun Pill(text:String,color:Color) { Box(Modifier.clip(CircleShape).background(color.copy(alpha=.14f)).border(1.dp,color.copy(alpha=.55f),CircleShape).padding(horizontal=10.dp,vertical=5.dp)){Text(text,color=color,fontSize=9.sp,fontWeight=FontWeight.Bold)} }
+
+@Composable
+private fun AcademyPage(panel:Color,ink:Color,muted:Color,completed:Set<String>,select:(Int)->Unit,back:()->Unit) {
+ PageHeader("آکادمی آموزش","ARVAN KNOWLEDGE ACADEMY",back,ink)
+ Text("۱۳ درس مرحله‌ای برای تسلط بر مهندسی توجه و قلاب‌نویسی.",color=muted,fontSize=12.sp)
+ lessons.forEachIndexed { i,item -> ListCard(i.toString().padStart(2,'0'),item.title,if(completed.contains(i.toString())) "تکمیل‌شده ✓" else item.goal,panel,ink,muted,if(completed.contains(i.toString())) Cyan else Purple){select(i)} }
+}
+@Composable
+private fun LessonDetail(item:Lesson,index:Int,panel:Color,ink:Color,muted:Color,done:Boolean,complete:()->Unit,back:()->Unit) {
+ val context=LocalContext.current
+ PageHeader("درس "+(index+1),"ARVAN ACADEMY • LESSON",back,ink)
+ Text(item.title,color=Gold,fontSize=21.sp,fontWeight=FontWeight.ExtraBold)
+ Spacer(Modifier.height(8.dp))
+ Text(item.goal,color=Cyan,fontSize=12.sp)
+ ContentPanel("آموزش",item.body,panel,ink)
+ ContentPanel("مثال کاربردی",item.example,panel,ink)
+ ContentPanel("تمرین عملی",item.exercise,panel,ink)
+ Button(onClick={complete();Toast.makeText(context,"پیشرفت درس ثبت شد",Toast.LENGTH_SHORT).show()},modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.buttonColors(containerColor=if(done) Color(0xFF237B76) else Purple)){Text(if(done)"درس تکمیل شده ✓" else "ثبت تکمیل درس",color=White)}
+}
+
+@Composable
+private fun FormulaPage(panel:Color,ink:Color,muted:Color,select:(Int)->Unit,back:()->Unit) {
+ PageHeader("بانک فرمول‌ها","HOOK FORMULA LIBRARY",back,ink)
+ Text("هر فرمول یک ساختار فکری است؛ مثال را با واقعیت مخاطب خودت بازنویسی کن.",color=muted,fontSize=12.sp)
+ formulas.forEachIndexed{i,f->ListCard(i.toString().padStart(2,'0'),f.title,f.use,panel,ink,muted,Gold){select(i)}}
+}
+@Composable
+private fun FormulaDetail(item:Formula,panel:Color,ink:Color,muted:Color,context:Context,back:()->Unit) {
+ PageHeader(item.title,"FORMULA BLUEPRINT",back,ink)
+ ContentPanel("ساختار فرمول",item.structure,panel,ink)
+ ContentPanel("چه زمانی استفاده شود؟",item.use,panel,ink)
+ ContentPanel("مثال",item.example,panel,ink)
+ Button(onClick={copyText(context,item.structure);Toast.makeText(context,"ساختار فرمول کپی شد",Toast.LENGTH_SHORT).show()},modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.buttonColors(containerColor=Purple)){Text("کپی ساختار فرمول",color=White)}
+}
+
+@Composable
+private fun CampaignPage(panel:Color,ink:Color,muted:Color,context:Context,back:()->Unit) {
+ var product by remember{mutableStateOf("")}; var audience by remember{mutableStateOf("")}; var pain by remember{mutableStateOf("")}; var desire by remember{mutableStateOf("")}; var offer by remember{mutableStateOf("")}; var generated by remember{mutableStateOf(false)}
+ PageHeader("کارگاه کمپین","CAMPAIGN STORY ARCHITECT",back,ink)
+ Text("اطلاعات پیشنهاد را وارد کن و نقشه شش‌روزه کمپین را بساز.",color=muted,fontSize=12.sp)
+ InputField("محصول یا دوره",product,{product=it},panel,ink)
+ InputField("مخاطب هدف",audience,{audience=it},panel,ink)
+ InputField("درد اصلی مخاطب",pain,{pain=it},panel,ink)
+ InputField("لذت یا نتیجه مطلوب",desire,{desire=it},panel,ink)
+ InputField("پیشنهاد یا مزیت اصلی (اختیاری)",offer,{offer=it},panel,ink)
+ Button(onClick={generated=product.isNotBlank()&&audience.isNotBlank()&&pain.isNotBlank()},modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.buttonColors(containerColor=Purple)){Text("ساخت نقشه کمپین",color=White)}
+ if(generated) {
+  campaignDays.forEachIndexed{i,day->
+   val copy=campaignText(i,product,audience,pain,desire.ifBlank{"نتیجه بهتر"},offer)
+   ContentPanel(day,copy,panel,ink,action={copyText(context,copy);Toast.makeText(context,"متن روز کپی شد",Toast.LENGTH_SHORT).show()})
+  }
+  Text("این نقشه اسکلت اولیه کمپین است. برای انتشار، جزئیات واقعی، مدرک، قیمت و شرایط پیشنهاد را تکمیل کن.",color=muted,fontSize=10.sp)
+ }
+}
+private fun campaignText(day:Int,product:String,audience:String,pain:String,desire:String,offer:String):String=when(day){
+ 0->"بکوب | قلاب: اگر $audience با $pain روبه‌روست، شاید مسئله فقط کمبود تلاش نباشه.\nبدنه: یک موقعیت واقعی تعریف کن و نشان بده این مسئله چه هزینه‌ای دارد.\nCTA: تو هم این موقعیت رو تجربه کردی؟"
+ 1->"امید | قلاب: قرار نیست برای حل $pain همه‌چیز رو از صفر شروع کنی.\nبدنه: یک تغییر کوچک و قابل انجام را توضیح بده و تصویری واقعی از رسیدن به $desire بساز.\nCTA: دوست داری راهکارش رو ببینی؟"
+ 2->"پل | قلاب: راه‌حل وقتی جواب می‌ده که مسیر درست رو بشناسی.\nبدنه: توضیح بده $product چطور به نیاز $audience وصل می‌شود؛ ویژگی را به کاربرد واقعی تبدیل کن.\nCTA: جزئیات مسیر رو برات بفرستم؟"
+ 3->"اعتماد | قلاب: قبل از انتخاب، این سه نشانه رو بررسی کن.\nبدنه: نمونه واقعی، تجربه مشتری، فرایند کار یا مدرک قابل بررسی ارائه کن. از نتیجه ساختگی استفاده نکن.\nCTA: اگر سؤال داری همین‌جا بپرس."
+ 4->"رفع ابهام | قلاب: قبل از تصمیم‌گیری، بهتره این چند نکته روشن باشه.\nبدنه: مناسب چه کسی است، چه چیزی دریافت می‌کند، محدودیت‌ها، پشتیبانی و شرایط را شفاف توضیح بده.\nپیشنهاد: $offer\nCTA: اگر موردی مبهمه، پیام بده."
+ else->"فروش | قلاب: اگر $desire برات مهمه، حالا می‌تونی شرایط $product رو بررسی کنی.\nبدنه: پیشنهاد، قیمت، نحوه خرید، مهلت واقعی و ظرفیت واقعی را واضح اعلام کن.\nCTA: برای دریافت راهنمای خرید، کلمه سفارش رو بفرست.\nیادآوری: فقط از فوریت و کمیابی واقعی استفاده کن."
+}
+
+@Composable
+private fun HistoryPage(panel:Color,ink:Color,muted:Color,history:String,clear:()->Unit,context:Context,back:()->Unit) {
+ PageHeader("تاریخچه قلاب‌ها","YOUR SAVED HOOKS",back,ink)
+ val entries=history.lineSequence().filter{it.isNotBlank()}.toList()
+ if(entries.isEmpty()) Text("هنوز قلابی ذخیره نشده است. از موتور تولید قلاب، خروجی‌ها را ذخیره کن.",color=muted,fontSize=13.sp)
+ else {
+  Text(entries.size.toString()+" مورد ذخیره‌شده",color=Cyan,fontSize=12.sp)
+  entries.forEachIndexed{i,s->
+   Column(Modifier.fillMaxWidth().padding(top=8.dp).clip(RoundedCornerShape(15.dp)).background(panel).padding(13.dp)){
+    Text("HOOK "+(i+1),color=Gold,fontSize=10.sp,fontWeight=FontWeight.Bold)
+    Spacer(Modifier.height(7.dp)); Text(s,color=ink,fontSize=13.sp,lineHeight=22.sp)
+    TextButton(onClick={copyText(context,s)}){Text("کپی",color=Cyan)}
+   }
+  }
+  OutlinedButton(onClick=clear,modifier=Modifier.fillMaxWidth(),border=BorderStroke(1.dp,Color(0xFFFF7777))){Text("پاک‌کردن تاریخچه",color=Color(0xFFFF7777))}
+ }
+}
+
+@Composable
+private fun PageHeader(title:String,subtitle:String,back:()->Unit,ink:Color) {
+ TextButton(onClick=back,contentPadding=PaddingValues(horizontal=0.dp,vertical=4.dp)){Text("← بازگشت به مرکز فرماندهی",color=Cyan,fontSize=12.sp)}
+ Text(title,color=ink,fontSize=23.sp,fontWeight=FontWeight.ExtraBold)
+ Text(subtitle,color=Purple,fontSize=9.sp,fontWeight=FontWeight.Bold,letterSpacing=1.5.sp)
+ Spacer(Modifier.height(10.dp))
+}
+@Composable
+private fun InputField(label:String,value:String,change:(String)->Unit,panel:Color,ink:Color) {
+ OutlinedTextField(value=value,onValueChange=change,label={Text(label)},modifier=Modifier.fillMaxWidth().padding(vertical=5.dp),shape=RoundedCornerShape(14.dp),keyboardOptions=KeyboardOptions(capitalization=KeyboardCapitalization.Sentences),colors=OutlinedTextFieldDefaults.colors(focusedBorderColor=Purple,unfocusedBorderColor=Muted.copy(alpha=.45f),focusedLabelColor=Cyan,cursorColor=Cyan,focusedTextColor=ink,unfocusedTextColor=ink,focusedContainerColor=panel.copy(alpha=.55f),unfocusedContainerColor=panel.copy(alpha=.35f)))
+}
+@Composable
+private fun ListCard(number:String,title:String,subtitle:String,panel:Color,ink:Color,muted:Color,accent:Color,click:()->Unit) {
+ Surface(onClick=click,modifier=Modifier.fillMaxWidth().padding(vertical=5.dp),shape=RoundedCornerShape(16.dp),color=panel,border=BorderStroke(1.dp,accent.copy(alpha=.3f))){
+  Row(Modifier.padding(14.dp),verticalAlignment=Alignment.CenterVertically){
+   Box(Modifier.size(39.dp).clip(RoundedCornerShape(12.dp)).background(accent.copy(alpha=.15f)),contentAlignment=Alignment.Center){Text(number,color=accent,fontSize=13.sp,fontWeight=FontWeight.Bold)}
+   Spacer(Modifier.width(11.dp))
+   Column(Modifier.weight(1f)){Text(title,color=ink,fontSize=13.sp,fontWeight=FontWeight.Bold);Spacer(Modifier.height(3.dp));Text(subtitle,color=muted,fontSize=10.sp,lineHeight=16.sp)}
+   Text("‹",color=accent,fontSize=23.sp,fontWeight=FontWeight.Bold)
+  }
+ }
+}
+@Composable
+private fun ContentPanel(title:String,body:String,panel:Color,ink:Color,action:(()->Unit)?=null) {
+ Column(Modifier.fillMaxWidth().padding(vertical=6.dp).clip(RoundedCornerShape(17.dp)).background(panel).border(1.dp,Purple.copy(alpha=.22f),RoundedCornerShape(17.dp)).padding(15.dp)){
+  Text(title,color=Gold,fontSize=12.sp,fontWeight=FontWeight.Bold);Spacer(Modifier.height(7.dp));Text(body,color=ink,fontSize=13.sp,lineHeight=23.sp)
+  if(action!=null) TextButton(onClick=action,contentPadding=PaddingValues(0.dp)){Text("کپی متن این بخش",color=Cyan,fontSize=11.sp)}
+ }
+}
+private fun copyText(context:Context,text:String) {
+ val clipboard=context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+ clipboard.setPrimaryClip(ClipData.newPlainText("ARVAN HOOK ENGINE",text))
+}
+@Composable
+private fun Footer(muted:Color) {
+ Column(Modifier.fillMaxWidth(),horizontalAlignment=Alignment.CenterHorizontally){
+  Text("✦  ARVAN HOOK ENGINE  ✦",color=Gold,fontSize=10.sp,fontWeight=FontWeight.Bold)
+  Spacer(Modifier.height(4.dp));Text("ENGINEER ATTENTION • CREATE IMPACT",color=muted,fontSize=8.sp,letterSpacing=1.sp)
+  Spacer(Modifier.height(4.dp));Text("OFFLINE RULE-BASED EDITION",color=muted,fontSize=8.sp)
+ }
 }
