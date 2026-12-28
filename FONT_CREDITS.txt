@@ -1,0 +1,15 @@
+ARVAN HOOK ENGINE - bundled Persian font notices
+
+Vazirmatn Regular
+Source: https://github.com/rastikerdar/vazirmatn
+License: SIL Open Font License 1.1
+
+Estedad Regular
+Source: https://github.com/aminabedi68/Estedad
+License: SIL Open Font License 1.1
+
+Lalezar Regular
+Source: https://github.com/BornaIz/Lalezar
+License: SIL Open Font License 1.1
+
+The font files are included for in-app use. Each typeface remains the property of its respective authors and is distributed under its upstream open font license. See the upstream repositories for complete copyright and license texts.
