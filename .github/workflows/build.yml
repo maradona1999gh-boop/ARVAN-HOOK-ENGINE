@@ -1,5 +1,6 @@
 name: Build ARVAN HOOK ENGINE
 
+# Build the repaired main branch and publish the debug APK.
 on:
   push:
     branches:
