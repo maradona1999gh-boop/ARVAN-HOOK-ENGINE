@@ -289,6 +289,24 @@ private fun generateHooks(product:String,audience:String,pain:String,desire:Stri
    if(chosen.none{similarity(normalize(it.text),normalize(text))>.72f}) chosen.add(HookResult(text,pair.first,scoreHook(text,audience,pain),70))
   }
  }
+ var extra = 0
+ val extraPatterns = listOf(
+  "برای $audience، قبل از انتخاب $product یک سؤال مهم وجود داره: علت اصلی «$pain» رو دقیقاً می‌شناسی؟",
+  "یک موقعیت آشنا برای $audience: «$pain». آیا روشی که برای $product انتخاب کردی واقعاً با شرایطت سازگاره؟",
+  "اگر هدف $outcome هست، اول باید بفهمی «$pain» از کجا شروع می‌شه؛ نه اینکه فقط $product رو عوض کنی.",
+  "نقطه شروع متفاوت برای $audience اینه: به‌جای تمرکز روی $product، علت «$pain» رو بررسی کن.",
+  "قبل از اینکه $audience سراغ راه‌حل بعدی بره، بهتره این سؤال رو جواب بده: چه چیزی «$pain» رو تکرار می‌کنه؟",
+  "گاهی چیزی که $audience از $product انتظار داره با نیاز واقعی‌اش فرق داره؛ همین فاصله می‌تونه «$pain» رو ادامه‌دار کنه.",
+  "اگر $audience فقط یک بخش از مسیر رو تغییر بده، کدوم بخش بیشترین اثر رو روی «$pain» می‌ذاره؟",
+  "برای رسیدن به $outcome، شاید اولین قدم $audience نه خرید $product، بلکه تشخیص دقیق «$pain» باشه."
+ )
+ while (chosen.size < count && extra < extraPatterns.size) {
+  val text = extraPatterns[extra]
+  if (chosen.none { normalize(it.text) == normalize(text) }) {
+   chosen.add(HookResult(text, "زاویه تکمیلی", scoreHook(text, audience, pain), 75))
+  }
+  extra++
+ }
  return chosen.take(count)
 }
 private fun normalize(value:String)=value.lowercase().replace("ي","ی").replace("ك","ک").replace(Regex("[^آ-یa-z0-9 ]")," ").replace(Regex("\\s+")," ").trim()
