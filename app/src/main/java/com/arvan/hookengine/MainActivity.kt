@@ -203,7 +203,7 @@ private fun HomePage(panel: Color, ink: Color, muted: Color, done: Int, saved: I
  }
  Spacer(Modifier.height(13.dp))
  Row(horizontalArrangement=Arrangement.spacedBy(11.dp)) {
-  DashCard("موتور تولید قلاب","۱۲ زاویه تخصصی","✦",Purple,Modifier.weight(1f)){go("engine")}
+  DashCard("موتور تولید قلاب","۲۰ زاویه تخصصی","✦",Purple,Modifier.weight(1f)){go("engine")}
   DashCard("آکادمی آموزش","۲۹ درس تخصصی","◈",Blue,Modifier.weight(1f)){go("academy")}
  }
  Spacer(Modifier.height(11.dp))
@@ -223,7 +223,7 @@ private fun HomePage(panel: Color, ink: Color, muted: Color, done: Int, saved: I
  Spacer(Modifier.height(17.dp))
  Row(horizontalArrangement=Arrangement.spacedBy(10.dp)) {
   Stat("پیشرفت آکادمی","$done / 29",panel,ink,muted,Modifier.weight(1f))
-  Stat("زاویه‌های تولید","۱۲ مسیر",panel,ink,muted,Modifier.weight(1f))
+  Stat("زاویه‌های تولید","۲۰ مسیر",panel,ink,muted,Modifier.weight(1f))
  }
  Spacer(Modifier.height(18.dp))
  Box(Modifier.fillMaxWidth().shadow(12.dp,RoundedCornerShape(22.dp)).clip(RoundedCornerShape(22.dp)).background(Brush.horizontalGradient(listOf(Color(0xFF38235D),Color(0xFF18334E)))).border(1.dp,Purple.copy(alpha=.55f),RoundedCornerShape(22.dp)).padding(17.dp)) {
@@ -322,7 +322,15 @@ private fun generateHooks(product:String,audience:String,pain:String,desire:Stri
   "هزینه تعویق" to "نادیده‌گرفتن «$pain» برای $audience فقط یک دردسر کوچک نیست؛ ممکنه رسیدن به $outcome رو هم عقب بندازه.",
   "سؤال چالشی" to "اگر $audience همین امروز بخواد از $product نتیجه بهتری بگیره، اول باید «$pain» رو حل کنه یا روش استفاده‌اش رو تغییر بده؟",
   "آزمایش" to "یک بار به‌جای تکرار روش همیشگی، $product رو با تمرکز روی علت «$pain» بررسی کن؛ چه تفاوتی در نتیجه می‌بینی؟",
-  "زاویه غیرمنتظره" to "شاید مسئله $audience خود $product نباشه؛ شاید انتظاریه که بدون توجه به شرایط واقعی ازش داره."
+  "زاویه غیرمنتظره" to "شاید مسئله $audience خود $product نباشه؛ شاید انتظاریه که بدون توجه به شرایط واقعی ازش داره.",
+  "مکالمه واقعی" to "مشتری می‌گه «$pain»؛ اما سؤال مهم اینه که قبل از این جمله، چه چیزی در تجربه‌اش اتفاق افتاده؟",
+  "لحظه تصمیم" to "درست لحظه‌ای که $audience باید درباره $product تصمیم بگیره، کدوم ابهام باعث می‌شه مکث کنه؟",
+  "جزئیات نادیده" to "یک جزئیات کوچک در استفاده از $product هست که ممکنه تجربه $audience از «$pain» رو تغییر بده؛ کدوم جزئیاته؟",
+  "هزینه فرصت" to "وقتی $audience برای حل «$pain» تصمیم رو عقب می‌اندازه، چه فرصت مشخصی رو از دست می‌ده؟",
+  "مقایسه معیارمحور" to "برای $audience، انتخاب $product فقط بین ارزون و گرون نیست؛ کدوم معیار واقعاً به حل «$pain» کمک می‌کنه؟",
+  "قبل از خرید" to "قبل از اینکه برای حل «$pain» سراغ $product بری، این سه معیار رو بررسی کن تا انتخابت با نیازت هماهنگ باشه.",
+  "مخاطب نامناسب" to "اگر $audience انتظار داره $product بدون [شرط لازم] مشکل «$pain» رو حل کنه، شاید این انتخاب مناسبش نباشه.",
+  "آزمایش رفتاری" to "این بار وقتی با «$pain» روبه‌رو شدی، به‌جای واکنش همیشگی یک تغییر کوچک در روش استفاده از $product امتحان کن و نتیجه رو ثبت کن."
  )
  val prior=history.lineSequence().filter{it.isNotBlank()}.map{normalize(it)}.toList()
  val chosen=mutableListOf<HookResult>()
@@ -372,13 +380,15 @@ private fun similarity(a:String,b:String):Float {
  return x.intersect(y).size.toFloat()/x.union(y).size.toFloat()
 }
 private fun scoreHook(text:String,audience:String,pain:String):Int {
- var score=48
- if(text.contains(audience)) score+=12
- if(text.contains(pain)) score+=14
- if(text.length in 65..190) score+=10
- if(text.contains("?")) score+=7
- if(listOf("شاید","اگر","تصور","وقتی","احتمالاً").any{text.contains(it)}) score+=5
- return score.coerceIn(35,96)
+ var score=38
+ if(text.contains(audience)) score+=14
+ if(text.contains(pain)) score+=15
+ if(text.length in 65..190) score+=10 else if(text.length in 45..230) score+=5
+ if(text.contains("?")||text.contains("؟")) score+=7
+ if(listOf("وقتی","مشتری","سفارش","قبل از","لحظه","سه بار","ساعت").any{text.contains(it)}) score+=9
+ if(listOf("اما","ولی","به‌جای","درست لحظه‌ای").any{text.contains(it)}) score+=6
+ if(listOf("راز مخفی","تضمینی","انفجاری","جادویی","هیچ‌کس نمی‌دونه").any{text.contains(it)}) score-=12
+ return score.coerceIn(30,96)
 }
 
 @Composable
@@ -410,14 +420,20 @@ private fun AcademyPage(panel:Color,ink:Color,muted:Color,completed:Set<String>,
 @Composable
 private fun LessonDetail(item:Lesson,index:Int,panel:Color,ink:Color,muted:Color,done:Boolean,complete:()->Unit,back:()->Unit) {
  val context=LocalContext.current
+ var answer by remember(item.title){mutableStateOf("")}
+ var selfCheck by remember(item.title){mutableStateOf(false)}
  PageHeader("درس "+(index+1),"ARVAN ACADEMY • LESSON",back,ink)
  Text(item.title,color=Gold,fontSize=21.sp,fontWeight=FontWeight.ExtraBold)
  Spacer(Modifier.height(8.dp))
  Text(item.goal,color=Cyan,fontSize=12.sp)
+ ContentPanel("نقشه یادگیری","۱. مفهوم را با زبان ساده بخوان.\n۲. مثال را با موقعیت کسب‌وکار خودت مقایسه کن.\n۳. تمرین را انجام بده و خروجی قابل استفاده بساز.",panel,ink)
  ContentPanel("آموزش",item.body,panel,ink)
- ContentPanel("مثال کاربردی",item.example,panel,ink)
- ContentPanel("تمرین عملی",item.exercise,panel,ink)
- Button(onClick={complete();Toast.makeText(context,"پیشرفت درس ثبت شد",Toast.LENGTH_SHORT).show()},modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.buttonColors(containerColor=if(done) Color(0xFF237B76) else Purple)){Text(if(done)"درس تکمیل شده ✓" else "ثبت تکمیل درس",color=White)}
+ ContentPanel("مثال کاربردی",item.example,panel,ink,action={copyText(context,item.example)})
+ ContentPanel("تمرین عملی",item.exercise,panel,ink,action={copyText(context,item.exercise)})
+ OutlinedTextField(value=answer,onValueChange={answer=it},label={Text("پاسخ و خروجی تمرین خودت")},modifier=Modifier.fillMaxWidth().padding(vertical=7.dp),minLines=3,shape=RoundedCornerShape(14.dp),colors=OutlinedTextFieldDefaults.colors(focusedBorderColor=Cyan,unfocusedBorderColor=Purple.copy(alpha=.4f),focusedTextColor=ink,unfocusedTextColor=ink))
+ OutlinedButton(onClick={if(answer.isBlank())Toast.makeText(context,"اول پاسخ تمرین را بنویس",Toast.LENGTH_SHORT).show() else {copyText(context,answer);Toast.makeText(context,"پاسخ تمرین کپی شد",Toast.LENGTH_SHORT).show()}},modifier=Modifier.fillMaxWidth()){Text("کپی پاسخ تمرین",color=ink)}
+ Row(verticalAlignment=Alignment.CenterVertically){Checkbox(checked=selfCheck,onCheckedChange={selfCheck=it});Text("می‌توانم این مفهوم را بدون نگاه‌کردن به درس توضیح بدهم.",color=muted,fontSize=11.sp)}
+ Button(onClick={complete;Toast.makeText(context,"پیشرفت درس ثبت شد",Toast.LENGTH_SHORT).show()},modifier=Modifier.fillMaxWidth(),enabled=selfCheck,colors=ButtonDefaults.buttonColors(containerColor=if(done)Color(0xFF237B76) else Purple)){Text(if(done)"درس تکمیل شده ✓" else "ثبت تکمیل درس",color=White)}
 }
 
 @Composable
