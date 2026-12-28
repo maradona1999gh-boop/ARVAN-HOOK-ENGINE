@@ -163,11 +163,11 @@ private fun HomePage(panel: Color, ink: Color, muted: Color, done: Int, saved: I
  Spacer(Modifier.height(13.dp))
  Row(horizontalArrangement = Arrangement.spacedBy(11.dp)) {
   DashCard("موتور تولید قلاب","۱۲ زاویه تخصصی","✦",Purple,Modifier.weight(1f)) { go("engine") }
-  DashCard("آکادمی آموزش","۱۳ درس کاربردی","◈",Blue,Modifier.weight(1f)) { go("academy") }
+  DashCard("آکادمی آموزش","۲۹ درس تخصصی","◈",Blue,Modifier.weight(1f)) { go("academy") }
  }
  Spacer(Modifier.height(11.dp))
  Row(horizontalArrangement = Arrangement.spacedBy(11.dp)) {
-  DashCard("بانک فرمول‌ها","۱۰ الگوی مهندسی","✧",Gold,Modifier.weight(1f)) { go("formulas") }
+  DashCard("بانک فرمول‌ها","۲۸ ساختار قلاب","✧",Gold,Modifier.weight(1f)) { go("formulas") }
   DashCard("کارگاه کمپین","طراحی ۶ روزه","⌘",Cyan,Modifier.weight(1f)) { go("campaign") }
  }
  Spacer(Modifier.height(11.dp))
