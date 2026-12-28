@@ -4,7 +4,6 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.os.Bundle
-import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.compose.BackHandler
@@ -92,7 +91,8 @@ private fun ArvanApp() {
  var lessonIndex by remember { mutableIntStateOf(-1) }
  var formulaIndex by remember { mutableIntStateOf(-1) }
  var completed by remember { mutableStateOf(prefs.getStringSet("completed_lessons", emptySet())?.toSet() ?: emptySet()) }
- var history by remember { mutableStateOf(prefs.getString("hook_history", "") ?: "") }
+ // Clear legacy hook-history data after retiring that module.
+ LaunchedEffect(Unit) { prefs.edit().remove("hook_history").apply() }
  // Handle the Android system Back button according to the in-app navigation stack.
  // Detail screens return to their parent section; top-level sections return home.
  BackHandler(enabled = page != "home" || lessonIndex >= 0 || formulaIndex >= 0) {
@@ -119,12 +119,8 @@ private fun ArvanApp() {
     Header(light, ink, muted) { light = !light; prefs.edit().putBoolean("light_mode", light).apply() }
     Spacer(Modifier.height(18.dp))
     when (page) {
-     "home" -> HomePage(panel, ink, muted, completed.size, history.lineSequence().count { it.isNotBlank() }) { page = it }
-     "engine" -> HookEngine(panel, ink, muted, history, onSave = { value ->
-      val updated = (value + "\n" + history).lineSequence().filter { it.isNotBlank() }.distinct().take(80).joinToString("\n")
-      history = updated
-      prefs.edit().putString("hook_history", updated).apply()
-     }, onBack = { page = "home" })
+     "home" -> HomePage(panel, ink, muted, completed.size) { page = it }
+     "engine" -> HookEngine(panel, ink, muted, onBack = { page = "home" })
      "academy" -> if (lessonIndex >= 0) LessonDetail(lessons[lessonIndex], lessonIndex, panel, ink, muted, completed.contains(lessonIndex.toString()), complete = {
       completed = completed + lessonIndex.toString()
       prefs.edit().putStringSet("completed_lessons", completed).apply()
@@ -133,10 +129,8 @@ private fun ArvanApp() {
      "campaign" -> CampaignPage(panel, ink, muted, context, { page = "home" })
      "scenario" -> ScenarioStudioPage(panel, ink, muted, { page = "home" })
      "scenarioBank" -> ScenarioBankPage(panel, ink, muted, { page = "home" })
-     "story" -> StoryStudioPage(panel, ink, muted, { page = "home" })
      "creativeLab" -> CreativeLabPage(panel, ink, muted, { page = "home" })
      "ideaLab" -> CampaignIdeaLabPage(panel, ink, muted, { page = "home" })
-     "history" -> HistoryPage(panel, ink, muted, history, { history = ""; prefs.edit().putString("hook_history", "").apply() }, context, { page = "home" })
     }
     Spacer(Modifier.height(26.dp))
     Footer(muted)
@@ -168,7 +162,7 @@ private fun Header(light: Boolean, ink: Color, muted: Color, toggle: () -> Unit)
 }
 
 @Composable
-private fun HomePage(panel: Color, ink: Color, muted: Color, done: Int, saved: Int, go: (String) -> Unit) {
+private fun HomePage(panel: Color, ink: Color, muted: Color, done: Int, go: (String) -> Unit) {
  Box(Modifier.fillMaxWidth().height(205.dp).shadow(22.dp,RoundedCornerShape(30.dp)).clip(RoundedCornerShape(30.dp)).background(Brush.linearGradient(listOf(Color(0xFF34205E),Color(0xFF1B2857),Color(0xFF07506A)))).border(1.dp,Brush.linearGradient(listOf(Cyan.copy(alpha=.9f),Purple,Gold.copy(alpha=.6f))),RoundedCornerShape(30.dp))) {
   Box(Modifier.size(150.dp).align(Alignment.TopEnd).offset(45.dp,(-55).dp).clip(CircleShape).background(Brush.radialGradient(listOf(Cyan.copy(alpha=.27f),Color.Transparent))))
   Box(Modifier.size(95.dp).align(Alignment.BottomEnd).offset((-18).dp,28.dp).clip(CircleShape).background(Brush.radialGradient(listOf(Purple.copy(alpha=.3f),Color.Transparent))))
@@ -201,7 +195,7 @@ private fun HomePage(panel: Color, ink: Color, muted: Color, done: Int, saved: I
    Text("مرکز فرماندهی",color=ink,fontSize=21.sp,fontWeight=FontWeight.ExtraBold)
    Text("ابزارهای اصلی آروان",color=muted,fontSize=11.sp)
   }
-  Pill("۹ ماژول تخصصی",Cyan)
+  Pill("۸ ماژول تخصصی",Cyan)
  }
  Spacer(Modifier.height(13.dp))
  Row(horizontalArrangement=Arrangement.spacedBy(11.dp)) {
@@ -219,14 +213,12 @@ private fun HomePage(panel: Color, ink: Color, muted: Color, done: Int, saved: I
   DashCard("بانک الگوهای سناریو","۲۰ الگوی روزمحور","▤",Gold,Modifier.weight(1f)){go("scenarioBank")}
  }
  Spacer(Modifier.height(11.dp))
- DashCard("استودیو طراحی استوری","ویرایشگر متن و تصویر","▧",Cyan,Modifier.fillMaxWidth().height(112.dp)){go("story")}
  Spacer(Modifier.height(10.dp))
  Row(horizontalArrangement=Arrangement.spacedBy(11.dp)) {
   DashCard("کارگاه خلاقیت قلاب","آموزش و ضدکلیشه","✧",Purple,Modifier.weight(1f)){go("creativeLab")}
   DashCard("ایده‌پردازی کمپین","کشف زاویه و ایده مرکزی","⌘",Blue,Modifier.weight(1f)){go("ideaLab")}
  }
  Spacer(Modifier.height(11.dp))
- DashCard("تاریخچه قلاب‌ها","$saved خروجی ذخیره‌شده","▤",Purple,Modifier.fillMaxWidth().height(112.dp)){go("history")}
  Spacer(Modifier.height(17.dp))
  Row(horizontalArrangement=Arrangement.spacedBy(10.dp)) {
   Stat("پیشرفت آکادمی","$done / 29",panel,ink,muted,Modifier.weight(1f))
@@ -274,7 +266,7 @@ private fun Stat(title:String,value:String,panel:Color,ink:Color,muted:Color,mod
 }
 
 @Composable
-private fun HookEngine(panel: Color, ink: Color, muted: Color, history: String, onSave: (String) -> Unit, onBack: () -> Unit) {
+private fun HookEngine(panel: Color, ink: Color, muted: Color, onBack: () -> Unit) {
  val context = LocalContext.current
  var product by remember { mutableStateOf("") }
  var audience by remember { mutableStateOf("") }
@@ -298,7 +290,7 @@ private fun HookEngine(panel: Color, ink: Color, muted: Color, history: String, 
  Spacer(Modifier.height(10.dp))
  Button(onClick={
   if(product.isBlank()||audience.isBlank()||pain.isBlank()) { message="برای تولید دقیق، محصول، مخاطب و درد را کامل کن."; results=emptyList() }
-  else { results=generateHooks(product.trim(),audience.trim(),pain.trim(),desire.trim(),count,history); message="خروجی‌ها با ۱۲ زاویه ساخته شدند. امتیازها معیار داخلی کیفیت و اصالت‌اند." }
+  else { results=generateHooks(product.trim(),audience.trim(),pain.trim(),desire.trim(),count); message="خروجی‌ها با ۱۲ زاویه ساخته شدند. امتیازها معیار داخلی کیفیت و اصالت‌اند." }
  },modifier=Modifier.fillMaxWidth().height(52.dp),colors=ButtonDefaults.buttonColors(containerColor=Purple),shape=RoundedCornerShape(15.dp)) { Text("✦  تولید $count قلاب تخصصی",color=White,fontWeight=FontWeight.Bold,fontSize=15.sp) }
  if(message.isNotBlank()) { Spacer(Modifier.height(8.dp)); Text(message,color=if(results.isEmpty()) Color(0xFFFF8A8A) else Cyan,fontSize=11.sp) }
  if(results.isNotEmpty()) {
@@ -308,14 +300,14 @@ private fun HookEngine(panel: Color, ink: Color, muted: Color, history: String, 
    Text(results.size.toString()+" قلاب",color=Gold,fontSize=11.sp)
   }
   results.forEachIndexed { index,item ->
-   HookCard(index+1,item,panel,ink,onCopy={copyText(context,item.text)},onSave={onSave(item.text);Toast.makeText(context,"در تاریخچه ذخیره شد",Toast.LENGTH_SHORT).show()})
+   HookCard(index+1,item,panel,ink,onCopy={copyText(context,item.text)})
   }
  }
  Spacer(Modifier.height(10.dp))
  Text("محدودیت علمی: این نسخه موتور قاعده‌محور آفلاین است؛ امتیازها پیش‌بینی قطعی فروش یا جایگزین داده واقعی نیستند.",color=muted,fontSize=10.sp,lineHeight=17.sp)
 }
 
-private fun generateHooks(product:String,audience:String,pain:String,desire:String,count:Int,history:String):List<HookResult> {
+private fun generateHooks(product:String,audience:String,pain:String,desire:String,count:Int):List<HookResult> {
  val outcome=desire.ifBlank{"نتیجه‌ای که دنبالش هستی"}
  val templates=listOf(
   "درد ملموس" to "وقتی $audience برای $product وقت می‌گذاره اما هنوز با «$pain» درگیره، دقیقاً کجای مسیر گیر کرده؟",
@@ -339,7 +331,7 @@ private fun generateHooks(product:String,audience:String,pain:String,desire:Stri
   "مخاطب نامناسب" to "اگر $audience انتظار داره $product بدون [شرط لازم] مشکل «$pain» رو حل کنه، شاید این انتخاب مناسبش نباشه.",
   "آزمایش رفتاری" to "این بار وقتی با «$pain» روبه‌رو شدی، به‌جای واکنش همیشگی یک تغییر کوچک در روش استفاده از $product امتحان کن و نتیجه رو ثبت کن."
  )
- val prior=history.lineSequence().filter{it.isNotBlank()}.map{normalize(it)}.toList()
+ val prior=emptyList<String>()
  val chosen=mutableListOf<HookResult>()
  for(i in 0 until count*3) {
   val pair=templates[i%templates.size]
@@ -399,7 +391,7 @@ private fun scoreHook(text:String,audience:String,pain:String):Int {
 }
 
 @Composable
-private fun HookCard(number:Int,item:HookResult,panel:Color,ink:Color,onCopy:()->Unit,onSave:()->Unit) {
+private fun HookCard(number:Int,item:HookResult,panel:Color,ink:Color,onCopy:()->Unit) {
  Column(Modifier.fillMaxWidth().padding(top=9.dp).clip(RoundedCornerShape(18.dp)).background(panel).border(1.dp,Purple.copy(alpha=.3f),RoundedCornerShape(18.dp)).padding(14.dp)) {
   Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
    Text("HOOK "+number.toString().padStart(2,'0'),color=Gold,fontSize=10.sp,fontWeight=FontWeight.Bold)
@@ -411,8 +403,7 @@ private fun HookCard(number:Int,item:HookResult,panel:Color,ink:Color,onCopy:()-
   Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) { Pill("کیفیت "+item.score,Purple); Pill("اصالت "+item.originality,Cyan) }
   Spacer(Modifier.height(8.dp))
   Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-   OutlinedButton(onClick=onCopy,modifier=Modifier.weight(1f),border=BorderStroke(1.dp,Blue),contentPadding=PaddingValues(5.dp)){Text("کپی",color=ink,fontSize=11.sp)}
-   OutlinedButton(onClick=onSave,modifier=Modifier.weight(1f),border=BorderStroke(1.dp,Gold),contentPadding=PaddingValues(5.dp)){Text("ذخیره",color=ink,fontSize=11.sp)}
+   OutlinedButton(onClick=onCopy,modifier=Modifier.fillMaxWidth(),border=BorderStroke(1.dp,Blue),contentPadding=PaddingValues(5.dp)){Text("کپی",color=ink,fontSize=11.sp)}
   }
  }
 }
@@ -572,24 +563,6 @@ private fun campaignBlueprint(day:Int,total:Int,product:String,audience:String,p
   else -> "استوری ۱: تردید پرتکرار را بدون قضاوت نام ببر.\nاستوری ۲: پاسخ کوتاه، دقیق و مستند بده.\nاستوری ۳: مسیر تصمیم یا خرید را دوباره ساده کن.\nاستوری ۴: برای سؤال باقی‌مانده دعوت کن؛ از فشار یا فوریت ساختگی پرهیز کن."
  }
  return "مرحله روز: $phase\nفرمول سناریو: $formula\n\nقالب پیشنهادی استوری‌ها:\n$template\n\nنکته اجرایی: هر استوری فقط یک پیام اصلی داشته باشد؛ استوری اول قلاب مشخص داشته باشد و CTA با مرحله کمپین هماهنگ بماند. ادعاها و کمیابی را فقط با داده واقعی مطرح کن."
-}
-
-@Composable
-private fun HistoryPage(panel:Color,ink:Color,muted:Color,history:String,clear:()->Unit,context:Context,back:()->Unit) {
- PageHeader("تاریخچه قلاب‌ها","YOUR SAVED HOOKS",back,ink)
- val entries=history.lineSequence().filter{it.isNotBlank()}.toList()
- if(entries.isEmpty()) Text("هنوز قلابی ذخیره نشده است. از موتور تولید قلاب، خروجی‌ها را ذخیره کن.",color=muted,fontSize=13.sp)
- else {
-  Text(entries.size.toString()+" مورد ذخیره‌شده",color=Cyan,fontSize=12.sp)
-  entries.forEachIndexed{i,s->
-   Column(Modifier.fillMaxWidth().padding(top=8.dp).clip(RoundedCornerShape(15.dp)).background(panel).padding(13.dp)){
-    Text("HOOK "+(i+1),color=Gold,fontSize=10.sp,fontWeight=FontWeight.Bold)
-    Spacer(Modifier.height(7.dp)); Text(s,color=ink,fontSize=13.sp,lineHeight=22.sp)
-    TextButton(onClick={copyText(context,s)}){Text("کپی",color=Cyan)}
-   }
-  }
-  OutlinedButton(onClick=clear,modifier=Modifier.fillMaxWidth(),border=BorderStroke(1.dp,Color(0xFFFF7777))){Text("پاک‌کردن تاریخچه",color=Color(0xFFFF7777))}
- }
 }
 
 @Composable
