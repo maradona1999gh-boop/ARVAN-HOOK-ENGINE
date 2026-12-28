@@ -40,11 +40,11 @@ private val LightPanel = Color(0xFFFFFFFF)
 private val LightText = Color(0xFF171A32)
 private val LightMuted = Color(0xFF656B83)
 
-private data class Lesson(val title: String, val goal: String, val body: String, val example: String, val exercise: String)
+data class Lesson(val title: String, val goal: String, val body: String, val example: String, val exercise: String)
 private data class Formula(val title: String, val structure: String, val use: String, val example: String)
 private data class HookResult(val text: String, val angle: String, val score: Int, val originality: Int)
 
-private val lessons = listOf(
+private val legacyLessons = listOf(
  Lesson("روان‌شناسی توجه و اثرگذاری","چرا مخاطب مکث می‌کند","مخاطب در شروع محتوا دنبال یک دلیل شخصی برای ادامه‌دادن است. شروع مؤثر به مسئله، خواسته یا تجربه‌ای وصل می‌شود که برای او مهم است. توجه با اغراق ساخته نمی‌شود؛ با ارتباط و تازگی ساخته می‌شود.","به‌جای «می‌خوای فروشت رو زیاد کنی؟» بگو: «چرا بعضی مشتری‌ها تا مرحله پرداخت می‌رسن اما ناگهان ناپدید می‌شن؟»","سه موقعیت واقعی بنویس که مخاطب هنگام خرید محصولت در آن مکث می‌کند."),
  Lesson("شناخت عمیق آواتار مخاطب","مخاطب را فراتر از سن و جنسیت بشناس","آواتار یعنی فردی با موقعیت، هدف، ترس، تجربه قبلی، مانع و زبان مشخص. به‌جای «صاحبان پیج»، موقعیت رفتاری تعریف کن.","«فروشنده‌ای که هر روز استوری می‌گذارد اما بیشتر سفارش‌ها فقط از تخفیف می‌آیند» یک آواتار قابل استفاده است.","یک مخاطب را در یک روز کاری واقعی توصیف کن."),
  Lesson("استخراج دردهای آشکار و پنهان","از شکایت سطحی به ریشه مسئله برس","درد آشکار چیزی است که مخاطب بیان می‌کند؛ درد پنهان پیامد احساسی یا عملی آن است. با پرسش «این مشکل چه چیزی را از او می‌گیرد؟» به ریشه نزدیک شو. درد را از تجربه مشتری استخراج کن.","درد آشکار: بازدید استوری کم است. پیامد: فروشنده نمی‌داند تلاش روزانه‌اش به سفارش تبدیل می‌شود یا نه.","برای یک محصول پنج درد و پیامد واقعی هرکدام را بنویس."),
@@ -374,7 +374,7 @@ private fun HookCard(number:Int,item:HookResult,panel:Color,ink:Color,onCopy:()-
 @Composable
 private fun AcademyPage(panel:Color,ink:Color,muted:Color,completed:Set<String>,select:(Int)->Unit,back:()->Unit) {
  PageHeader("آکادمی آموزش","ARVAN KNOWLEDGE ACADEMY",back,ink)
- Text("۱۳ درس مرحله‌ای برای تسلط بر مهندسی توجه و قلاب‌نویسی.",color=muted,fontSize=12.sp)
+ Text("۳۰ درس جامع از شناخت مخاطب تا طراحی، اجرای کمپین و تحلیل عملکرد.",color=muted,fontSize=12.sp)
  lessons.forEachIndexed { i,item -> ListCard(i.toString().padStart(2,'0'),item.title,if(completed.contains(i.toString())) "تکمیل‌شده ✓" else item.goal,panel,ink,muted,if(completed.contains(i.toString())) Cyan else Purple){select(i)} }
 }
 @Composable
