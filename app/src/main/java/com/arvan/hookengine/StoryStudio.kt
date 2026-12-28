@@ -88,7 +88,9 @@ fun StoryStudioPage(panel:Color,ink:Color,muted:Color,back:()->Unit) {
   OutlinedButton(onClick={fontPicker.launch(arrayOf("font/ttf","font/otf","application/octet-stream"))},modifier=Modifier.fillMaxWidth()){Text(if(importedFontName.isBlank())"＋ واردکردن فونت TTF / OTF از گوشی" else "فونت دلخواه انتخاب شده ✓",color=ink,fontSize=11.sp)}
   Text("اندازه متن • "+size.roundToInt(),color=ink,fontSize=13.sp,fontWeight=FontWeight.Bold)
   Slider(value=size,onValueChange={size=it},valueRange=30f..110f)
-  Text("موقعیت عمودی متن",color=ink,fontSize=13.sp,fontWeight=FontWeight.Bold)\n  Slider(value=position,onValueChange={position=it},valueRange=10f..90f)\n  Text("رنگ متن",color=ink,fontSize=13.sp,fontWeight=FontWeight.Bold)
+  Text("موقعیت عمودی متن",color=ink,fontSize=13.sp,fontWeight=FontWeight.Bold)
+  Slider(value=position,onValueChange={position=it},valueRange=10f..90f)
+  Text("رنگ متن",color=ink,fontSize=13.sp,fontWeight=FontWeight.Bold)
   Row(Modifier.fillMaxWidth().padding(vertical=8.dp),horizontalArrangement=Arrangement.spacedBy(9.dp)){storyColors.forEach{c->Surface(onClick={color=c},shape=RoundedCornerShape(50),color=Color(c),modifier=Modifier.size(31.dp),border=BorderStroke(if(color==c)3.dp else 1.dp,if(color==c)Color(0xFF29E5E5) else muted.copy(alpha=.4f))){} }}
   Text("کادر و پس‌زمینه متن",color=ink,fontSize=13.sp,fontWeight=FontWeight.Bold)
   Row(horizontalArrangement=Arrangement.spacedBy(5.dp)){listOf("بدون کادر","تیره","روشن","بنفش").forEachIndexed{i,label->FilterChip(selected=textBox==i,onClick={textBox=i},label={Text(label,fontSize=10.sp)})}}
