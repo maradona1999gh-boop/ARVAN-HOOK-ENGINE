@@ -11,6 +11,7 @@ import android.graphics.Typeface
 import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextDirectionHeuristics
+import android.text.TextPaint
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -102,13 +103,13 @@ private fun renderArvanStory(source:Bitmap,text:String,sticker:String,color:Int,
  val srcRatio=source.width.toFloat()/source.height;val dstRatio=w.toFloat()/h
  val src=if(srcRatio>dstRatio){val crop=(source.height*dstRatio).roundToInt();Rect((source.width-crop)/2,0,(source.width+crop)/2,source.height)}else{val crop=(source.width/dstRatio).roundToInt();Rect(0,(source.height-crop)/2,source.width,(source.height+crop)/2)}
  canvas.drawBitmap(source,src,Rect(0,0,w,h),Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG))
- if(frame>0){val p=Paint(Paint.ANTI_ALIAS_FLAG).apply{style=Paint.Style.STROKE;strokeWidth=if(frame==3)22f else 12f;color=when(frame){1->NativeColor.rgb(255,209,102);2->NativeColor.rgb(41,229,229);else->NativeColor.rgb(182,140,255)}};canvas.drawRoundRect(RectF(30f,30f,1050f,1890f),if(frame==3)4f else 34f,if(frame==3)4f else 34f,p)}
+ if(frame>0){val p=Paint(Paint.ANTI_ALIAS_FLAG).apply{style=Paint.Style.STROKE;strokeWidth=if(frame==3)22f else 12f;this.color=when(frame){1->NativeColor.rgb(255,209,102);2->NativeColor.rgb(41,229,229);else->NativeColor.rgb(182,140,255)}};canvas.drawRoundRect(RectF(30f,30f,1050f,1890f),if(frame==3)4f else 34f,if(frame==3)4f else 34f,p)}
  val typeface=custom?:Typeface.create(font.family,font.weight)
- val paint=Paint(Paint.ANTI_ALIAS_FLAG).apply{this.color=color;textSize=size*1.35f;this.typeface=typeface;textAlign=Paint.Align.CENTER;setShadowLayer(5f,1f,3f,NativeColor.BLACK)}
- if(sticker.isNotBlank()){val sp=Paint(Paint.ANTI_ALIAS_FLAG).apply{this.color=color;textSize=100f;textAlign=Paint.Align.CENTER;typeface=Typeface.DEFAULT_BOLD;setShadowLayer(7f,1f,3f,NativeColor.BLACK)};canvas.drawText(sticker,w/2f,790f,sp)}
+ val paint=TextPaint(Paint.ANTI_ALIAS_FLAG).apply{this.color=color;textSize=size*1.35f;this.typeface=typeface;textAlign=Paint.Align.CENTER;setShadowLayer(5f,1f,3f,NativeColor.BLACK)}
+ if(sticker.isNotBlank()){val sp=Paint(Paint.ANTI_ALIAS_FLAG).apply{this.color=color;textSize=100f;textAlign=Paint.Align.CENTER;this.typeface=Typeface.DEFAULT_BOLD;setShadowLayer(7f,1f,3f,NativeColor.BLACK)};canvas.drawText(sticker,w/2f,790f,sp)}
  val layout=StaticLayout.Builder.obtain(text,0,text.length,paint,900).setAlignment(Layout.Alignment.ALIGN_CENTER).setTextDirection(TextDirectionHeuristics.RTL).setIncludePad(false).build()
  val left=(w-layout.width)/2f;val top=900f-layout.height/2f
- if(textBox>0){val bg=Paint(Paint.ANTI_ALIAS_FLAG).apply{color=when(textBox){1->NativeColor.argb(155,0,0,0);2->NativeColor.argb(220,255,255,255);else->NativeColor.argb(190,155,85,255)}};canvas.drawRoundRect(RectF(left-35f,top-28f,left+layout.width+35f,top+layout.height+28f),if(textBox==2)4f else 28f,bg);if(textBox==2)paint.color=NativeColor.rgb(20,25,40)}
+ if(textBox>0){val bg=Paint(Paint.ANTI_ALIAS_FLAG).apply{this.color=when(textBox){1->NativeColor.argb(155,0,0,0);2->NativeColor.argb(220,255,255,255);else->NativeColor.argb(190,155,85,255)}};canvas.drawRoundRect(RectF(left-35f,top-28f,left+layout.width+35f,top+layout.height+28f),if(textBox==2)4f else 28f,bg);if(textBox==2)paint.color=NativeColor.rgb(20,25,40)}
  canvas.save();canvas.translate(left,top);layout.draw(canvas);canvas.restore()
  return out
 }
