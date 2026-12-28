@@ -57,6 +57,9 @@ fun StoryStudioPage(panel:Color,ink:Color,muted:Color,back:()->Unit) {
  var horizontalPosition by remember { mutableFloatStateOf(50f) }
  var sticker by remember { mutableStateOf("✦") }
  var color by remember { mutableLongStateOf(storyColors[0]) }
+ var hue by remember { mutableFloatStateOf(0f) }
+ var saturation by remember { mutableFloatStateOf(1f) }
+ var brightness by remember { mutableFloatStateOf(1f) }
  var font by remember { mutableStateOf(storyFonts.first()) }
  var size by remember { mutableFloatStateOf(58f) }
  
@@ -74,7 +77,7 @@ fun StoryStudioPage(panel:Color,ink:Color,muted:Color,back:()->Unit) {
   Button(onClick={photoPicker.launch("image/*")},modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF9B55FF)),shape=RoundedCornerShape(14.dp)){Text(if(source==null)"＋ انتخاب عکس از گوشی" else "تغییر عکس",color=Color.White,fontWeight=FontWeight.Bold)}
   Spacer(Modifier.height(13.dp))
   Box(Modifier.fillMaxWidth(),contentAlignment=Alignment.Center) {
-   Box(Modifier.widthIn(max=340.dp).fillMaxWidth(.86f).aspectRatio(9f/16f).clip(RoundedCornerShape(18.dp)).background(Color(0xFF10152C)).border(1.dp,Color(0xFF29E5E5).copy(alpha=.5f),RoundedCornerShape(18.dp)).pointerInput(Unit){detectDragGestures{change,drag->change.consume();horizontalPosition=(horizontalPosition+drag.x/size.width*100f).coerceIn(5f,95f);position=(position+drag.y/size.height*100f).coerceIn(5f,95f)}},contentAlignment=Alignment.Center) {
+   Box(Modifier.widthIn(max=340.dp).fillMaxWidth(.86f).aspectRatio(9f/16f).clip(RoundedCornerShape(18.dp)).background(Color(0xFF10152C)).border(1.dp,Color(0xFF29E5E5).copy(alpha=.5f),RoundedCornerShape(18.dp)).pointerInput(Unit){detectDragGestures{change,drag->change.consume();horizontalPosition=(horizontalPosition+drag.x/10f).coerceIn(5f,95f);position=(position+drag.y/18f).coerceIn(5f,95f)}},contentAlignment=Alignment.Center) {
     if(source!=null) Image(source!!.asImageBitmap(),null,Modifier.fillMaxSize(),contentScale=ContentScale.Crop) else Column(horizontalAlignment=Alignment.CenterHorizontally){Text("ARVAN STORY CANVAS",color=Color(0xFF29E5E5),fontSize=10.sp,fontWeight=FontWeight.Bold);Text("عکس خودت را انتخاب کن",color=Color.White,fontSize=16.sp,fontWeight=FontWeight.Bold);Text("بدون عکس آماده؛ طراحی روی تصویر تو",color=Color.LightGray,fontSize=10.sp)}
 
     Column(Modifier.fillMaxWidth().align(Alignment.Center).padding(horizontal=20.dp).offset(x=((horizontalPosition-50f)*3.0f).dp,y=((position-50f)*3.33f).dp),horizontalAlignment=Alignment.CenterHorizontally) {
