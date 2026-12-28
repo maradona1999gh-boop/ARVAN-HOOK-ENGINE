@@ -13,3 +13,8 @@ Source: https://github.com/BornaIz/Lalezar
 License: SIL Open Font License 1.1
 
 The font files are included for in-app use. Each typeface remains the property of its respective authors and is distributed under its upstream open font license. See the upstream repositories for complete copyright and license texts.
+
+Shabnam Regular — https://github.com/rastikerdar/shabnam-font — SIL Open Font License 1.1
+Sahel Regular — https://github.com/rastikerdar/sahel-font — SIL Open Font License 1.1
+Samim Regular — https://github.com/rastikerdar/samim-font — SIL Open Font License 1.1
+Gandom Regular — https://github.com/rastikerdar/gandom-font — SIL Open Font License 1.1
