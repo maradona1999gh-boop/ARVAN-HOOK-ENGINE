@@ -433,7 +433,7 @@ private fun LessonDetail(item:Lesson,index:Int,panel:Color,ink:Color,muted:Color
  OutlinedTextField(value=answer,onValueChange={answer=it},label={Text("پاسخ و خروجی تمرین خودت")},modifier=Modifier.fillMaxWidth().padding(vertical=7.dp),minLines=3,shape=RoundedCornerShape(14.dp),colors=OutlinedTextFieldDefaults.colors(focusedBorderColor=Cyan,unfocusedBorderColor=Purple.copy(alpha=.4f),focusedTextColor=ink,unfocusedTextColor=ink))
  OutlinedButton(onClick={if(answer.isBlank())Toast.makeText(context,"اول پاسخ تمرین را بنویس",Toast.LENGTH_SHORT).show() else {copyText(context,answer);Toast.makeText(context,"پاسخ تمرین کپی شد",Toast.LENGTH_SHORT).show()}},modifier=Modifier.fillMaxWidth()){Text("کپی پاسخ تمرین",color=ink)}
  Row(verticalAlignment=Alignment.CenterVertically){Checkbox(checked=selfCheck,onCheckedChange={selfCheck=it});Text("می‌توانم این مفهوم را بدون نگاه‌کردن به درس توضیح بدهم.",color=muted,fontSize=11.sp)}
- Button(onClick={complete;Toast.makeText(context,"پیشرفت درس ثبت شد",Toast.LENGTH_SHORT).show()},modifier=Modifier.fillMaxWidth(),enabled=selfCheck,colors=ButtonDefaults.buttonColors(containerColor=if(done)Color(0xFF237B76) else Purple)){Text(if(done)"درس تکمیل شده ✓" else "ثبت تکمیل درس",color=White)}
+ Button(onClick={complete();Toast.makeText(context,"پیشرفت درس ثبت شد",Toast.LENGTH_SHORT).show()},modifier=Modifier.fillMaxWidth(),enabled=selfCheck||done,colors=ButtonDefaults.buttonColors(containerColor=if(done)Color(0xFF237B76) else Purple)){Text(if(done)"درس تکمیل شده ✓" else "ثبت تکمیل درس",color=White)}
 }
 
 @Composable
