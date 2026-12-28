@@ -19,6 +19,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -95,7 +96,14 @@ private fun ArvanApp() {
  val ink = if (light) LightText else White
  val muted = if (light) LightMuted else Muted
  MaterialTheme(colorScheme = if (light) lightColorScheme(primary = Purple, background = LightBg, surface = panel) else darkColorScheme(primary = Purple, background = Space, surface = panel)) {
-  Box(Modifier.fillMaxSize().background(Brush.verticalGradient(if (light) listOf(Color(0xFFF7F7FF), LightBg) else listOf(Space, Color(0xFF11112F), Color(0xFF090D22))))) {
+  Box(Modifier.fillMaxSize().background(Brush.verticalGradient(if (light) listOf(Color(0xFFF7F7FF), LightBg) else listOf(Color(0xFF050817), Color(0xFF10112D), Color(0xFF070B1D))))) {
+   if (!light) {
+    Canvas(Modifier.fillMaxSize()) {
+     drawCircle(Brush.radialGradient(listOf(Purple.copy(alpha=.19f), Color.Transparent)),radius=230.dp.toPx(),center=androidx.compose.ui.geometry.Offset(size.width*.94f,size.height*.12f))
+     drawCircle(Brush.radialGradient(listOf(Cyan.copy(alpha=.11f), Color.Transparent)),radius=190.dp.toPx(),center=androidx.compose.ui.geometry.Offset(size.width*.02f,size.height*.48f))
+     drawCircle(Brush.radialGradient(listOf(Blue.copy(alpha=.12f), Color.Transparent)),radius=250.dp.toPx(),center=androidx.compose.ui.geometry.Offset(size.width*.88f,size.height*.83f))
+    }
+   }
    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 17.dp)) {
     Spacer(Modifier.height(18.dp))
     Header(light, ink, muted) { light = !light; prefs.edit().putBoolean("light_mode", light).apply() }
@@ -146,43 +154,63 @@ private fun Header(light: Boolean, ink: Color, muted: Color, toggle: () -> Unit)
 
 @Composable
 private fun HomePage(panel: Color, ink: Color, muted: Color, done: Int, saved: Int, go: (String) -> Unit) {
- Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(27.dp)).background(Brush.linearGradient(listOf(Color(0xFF292052), Color(0xFF17264C), Color(0xFF0D3B53)))).border(1.dp, Brush.linearGradient(listOf(Purple, Blue, Cyan)), RoundedCornerShape(27.dp)).padding(20.dp)) {
-  Column {
-   Text("✦  ARVAN INTELLIGENCE", color = Cyan, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-   Spacer(Modifier.height(12.dp))
-   Text("فرماندهی دنیای قلاب‌نویسی", color = White, fontSize = 22.sp, fontWeight = FontWeight.Black)
-   Spacer(Modifier.height(7.dp))
-   Text("از شناخت مخاطب تا طراحی مسیر متقاعدسازی", color = Muted, fontSize = 12.sp)
-   Spacer(Modifier.height(16.dp))
-   Text("●  ENGINE READY  •  OFFLINE", color = Cyan, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+ Box(Modifier.fillMaxWidth().height(205.dp).shadow(22.dp,RoundedCornerShape(30.dp)).clip(RoundedCornerShape(30.dp)).background(Brush.linearGradient(listOf(Color(0xFF34205E),Color(0xFF1B2857),Color(0xFF07506A)))).border(1.dp,Brush.linearGradient(listOf(Cyan.copy(alpha=.9f),Purple,Gold.copy(alpha=.6f))),RoundedCornerShape(30.dp))) {
+  Box(Modifier.size(150.dp).align(Alignment.TopEnd).offset(45.dp,(-55).dp).clip(CircleShape).background(Brush.radialGradient(listOf(Cyan.copy(alpha=.27f),Color.Transparent))))
+  Box(Modifier.size(95.dp).align(Alignment.BottomEnd).offset((-18).dp,28.dp).clip(CircleShape).background(Brush.radialGradient(listOf(Purple.copy(alpha=.3f),Color.Transparent))))
+  Box(Modifier.fillMaxWidth().height(1.dp).align(Alignment.TopCenter).background(Brush.horizontalGradient(listOf(Color.Transparent,Cyan.copy(alpha=.8f),Purple,Color.Transparent))))
+  Column(Modifier.fillMaxSize().padding(20.dp),verticalArrangement=Arrangement.SpaceBetween) {
+   Row(verticalAlignment=Alignment.CenterVertically) {
+    Box(Modifier.size(31.dp).shadow(8.dp,CircleShape).clip(CircleShape).background(Brush.linearGradient(listOf(Cyan,Purple))),contentAlignment=Alignment.Center){Text("✦",color=White,fontSize=18.sp)}
+    Spacer(Modifier.width(9.dp))
+    Text("ARVAN  /  INTELLIGENCE CORE",color=Cyan,fontSize=9.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=1.5.sp)
+    Spacer(Modifier.weight(1f))
+    Pill("EXPERT MODE",Gold)
+   }
+   Column {
+    Text("فرماندهی دنیای",color=White,fontSize=15.sp,fontWeight=FontWeight.Medium)
+    Text("قلاب‌نویسی",color=White,fontSize=31.sp,fontWeight=FontWeight.Black,letterSpacing=(-.5).sp)
+    Text("از شناخت مخاطب تا طراحی مسیر متقاعدسازی",color=Color(0xFFD8D8F2),fontSize=11.sp)
+   }
+   Row(verticalAlignment=Alignment.CenterVertically) {
+    Box(Modifier.size(7.dp).background(Cyan,CircleShape))
+    Spacer(Modifier.width(7.dp))
+    Text("ENGINE READY  •  OFFLINE",color=Cyan,fontSize=9.sp,fontWeight=FontWeight.Bold,letterSpacing=1.sp)
+    Spacer(Modifier.weight(1f))
+    Text("V 2.0  /  ARVAN",color=Color(0xFFCFB9FF),fontSize=8.sp,fontWeight=FontWeight.Bold)
+   }
   }
  }
- Spacer(Modifier.height(20.dp))
- Text("مرکز فرماندهی", color = ink, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
- Text("ابزارهای اصلی آروان", color = muted, fontSize = 11.sp)
+ Spacer(Modifier.height(22.dp))
+ Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
+  Column(Modifier.weight(1f)) {
+   Text("مرکز فرماندهی",color=ink,fontSize=21.sp,fontWeight=FontWeight.ExtraBold)
+   Text("ابزارهای اصلی آروان",color=muted,fontSize=11.sp)
+  }
+  Pill("۴ ماژول اصلی",Cyan)
+ }
  Spacer(Modifier.height(13.dp))
- Row(horizontalArrangement = Arrangement.spacedBy(11.dp)) {
-  DashCard("موتور تولید قلاب","۱۲ زاویه تخصصی","✦",Purple,Modifier.weight(1f)) { go("engine") }
-  DashCard("آکادمی آموزش","۲۹ درس تخصصی","◈",Blue,Modifier.weight(1f)) { go("academy") }
+ Row(horizontalArrangement=Arrangement.spacedBy(11.dp)) {
+  DashCard("موتور تولید قلاب","۱۲ زاویه تخصصی","✦",Purple,Modifier.weight(1f)){go("engine")}
+  DashCard("آکادمی آموزش","۲۹ درس تخصصی","◈",Blue,Modifier.weight(1f)){go("academy")}
  }
  Spacer(Modifier.height(11.dp))
- Row(horizontalArrangement = Arrangement.spacedBy(11.dp)) {
-  DashCard("بانک فرمول‌ها","۲۸ ساختار قلاب","✧",Gold,Modifier.weight(1f)) { go("formulas") }
-  DashCard("کارگاه کمپین","طراحی ۶ روزه","⌘",Cyan,Modifier.weight(1f)) { go("campaign") }
+ Row(horizontalArrangement=Arrangement.spacedBy(11.dp)) {
+  DashCard("بانک فرمول‌ها","۲۸ ساختار قلاب","✧",Gold,Modifier.weight(1f)){go("formulas")}
+  DashCard("کارگاه کمپین","۷ تا ۲۱ روز","⌘",Cyan,Modifier.weight(1f)){go("campaign")}
  }
  Spacer(Modifier.height(11.dp))
- DashCard("تاریخچه قلاب‌ها","$saved خروجی ذخیره‌شده","▤",Purple,Modifier.fillMaxWidth()) { go("history") }
+ DashCard("تاریخچه قلاب‌ها","$saved خروجی ذخیره‌شده","▤",Purple,Modifier.fillMaxWidth().height(112.dp)){go("history")}
  Spacer(Modifier.height(17.dp))
- Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-  Stat("پیشرفت آکادمی","$done / 13",panel,ink,muted,Modifier.weight(1f))
+ Row(horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+  Stat("پیشرفت آکادمی","$done / 29",panel,ink,muted,Modifier.weight(1f))
   Stat("زاویه‌های تولید","۱۲ مسیر",panel,ink,muted,Modifier.weight(1f))
  }
  Spacer(Modifier.height(18.dp))
- Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Brush.horizontalGradient(listOf(Color(0xFF38235D), Color(0xFF18334E)))).padding(17.dp)) {
+ Box(Modifier.fillMaxWidth().shadow(12.dp,RoundedCornerShape(22.dp)).clip(RoundedCornerShape(22.dp)).background(Brush.horizontalGradient(listOf(Color(0xFF38235D),Color(0xFF18334E)))).border(1.dp,Purple.copy(alpha=.55f),RoundedCornerShape(22.dp)).padding(17.dp)) {
   Column {
-   Text("THE ARVAN PRINCIPLE", color = Gold, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+   Text("THE ARVAN PRINCIPLE",color=Gold,fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=1.4.sp)
    Spacer(Modifier.height(7.dp))
-   Text("قلاب خوب فقط یک جمله نیست؛ شروع یک مسیر متقاعدسازی است.", color = White, fontSize = 15.sp, fontWeight = FontWeight.Bold, lineHeight = 24.sp)
+   Text("قلاب خوب فقط یک جمله نیست؛ شروع یک مسیر متقاعدسازی است.",color=White,fontSize=15.sp,fontWeight=FontWeight.Bold,lineHeight=24.sp)
   }
  }
 }
@@ -228,11 +256,33 @@ private fun DashCard(title: String, subtitle: String, symbol: String, accent: Co
 }
 
 @Composable
-private fun Stat(title: String, value: String, panel: Color, ink: Color, muted: Color, modifier: Modifier) {
- Column(modifier.clip(RoundedCornerShape(16.dp)).background(panel).border(1.dp, Purple.copy(alpha = .25f), RoundedCornerShape(16.dp)).padding(13.dp)) {
-  Text(title, color = muted, fontSize = 10.sp)
-  Spacer(Modifier.height(5.dp))
-  Text(value, color = ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+private fun DashCard(title:String,subtitle:String,symbol:String,accent:Color,modifier:Modifier=Modifier,click:()->Unit) {
+ Surface(onClick=click,modifier=modifier.height(142.dp).shadow(15.dp,RoundedCornerShape(23.dp)),shape=RoundedCornerShape(23.dp),color=Color(0xFF141A35),border=BorderStroke(1.dp,Brush.linearGradient(listOf(accent.copy(alpha=.9f),accent.copy(alpha=.15f),Color.White.copy(alpha=.08f)))),shadowElevation=0.dp) {
+  Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(accent.copy(alpha=.2f),Color(0xFF19203F),Color(0xFF0D122A))))) {
+   Box(Modifier.size(95.dp).align(Alignment.TopEnd).offset(35.dp,(-38).dp).clip(CircleShape).background(Brush.radialGradient(listOf(accent.copy(alpha=.25f),Color.Transparent))))
+   Box(Modifier.fillMaxWidth().height(1.dp).align(Alignment.TopCenter).background(Brush.horizontalGradient(listOf(Color.Transparent,accent.copy(alpha=.8f),Color.Transparent))))
+   Column(Modifier.fillMaxSize().padding(13.dp),verticalArrangement=Arrangement.SpaceBetween) {
+    Box(Modifier.size(47.dp).shadow(9.dp,RoundedCornerShape(15.dp)).clip(RoundedCornerShape(15.dp)).background(Brush.linearGradient(listOf(accent.copy(alpha=.55f),accent.copy(alpha=.13f)))).border(1.dp,accent.copy(alpha=.85f),RoundedCornerShape(15.dp)),contentAlignment=Alignment.Center) {
+     Text(symbol,color=White,fontSize=25.sp,fontWeight=FontWeight.Bold)
+    }
+    Column {
+     Text(title,color=White,fontSize=13.sp,fontWeight=FontWeight.Bold)
+     Spacer(Modifier.height(4.dp))
+     Text(subtitle,color=accent.copy(alpha=.95f),fontSize=10.sp,fontWeight=FontWeight.SemiBold)
+    }
+   }
+  }
+ }
+}
+
+@Composable
+private fun Stat(title:String,value:String,panel:Color,ink:Color,muted:Color,modifier:Modifier) {
+ Surface(modifier=modifier.shadow(8.dp,RoundedCornerShape(18.dp)),shape=RoundedCornerShape(18.dp),color=panel,border=BorderStroke(1.dp,Purple.copy(alpha=.32f))) {
+  Column(Modifier.background(Brush.linearGradient(listOf(Purple.copy(alpha=.10f),panel,Blue.copy(alpha=.06f)))).padding(14.dp)) {
+   Text(title,color=muted,fontSize=10.sp)
+   Spacer(Modifier.height(6.dp))
+   Text(value,color=ink,fontSize=18.sp,fontWeight=FontWeight.ExtraBold)
+  }
  }
 }
 
@@ -511,33 +561,34 @@ private fun HistoryPage(panel:Color,ink:Color,muted:Color,history:String,clear:(
 
 @Composable
 private fun PageHeader(title:String,subtitle:String,back:()->Unit,ink:Color) {
- TextButton(onClick=back,contentPadding=PaddingValues(horizontal=0.dp,vertical=4.dp)){Text("← بازگشت به مرکز فرماندهی",color=Cyan,fontSize=12.sp)}
- Text(title,color=ink,fontSize=23.sp,fontWeight=FontWeight.ExtraBold)
- Text(subtitle,color=Purple,fontSize=9.sp,fontWeight=FontWeight.Bold,letterSpacing=1.5.sp)
- Spacer(Modifier.height(10.dp))
-}
-@Composable
+ TextButton(onClick=back,contentPadding=PaddingValues(horizontal=0.dp,vertical=4.dp)){Text("← بازگشت به مرکز فرماندهی",color=Cyan,fontSize=12.sp,fontWeight=FontWeight.SemiBold)}
+ Column(Modifier.fillMaxWidth().shadow(10.dp,RoundedCornerShape(19.dp)).clip(RoundedCornerShape(19.dp)).background(Brush.linearGradient(listOf(Color(0xFF25204D),Col@Composable
 private fun InputField(label:String,value:String,change:(String)->Unit,panel:Color,ink:Color) {
- OutlinedTextField(value=value,onValueChange=change,label={Text(label)},modifier=Modifier.fillMaxWidth().padding(vertical=5.dp),shape=RoundedCornerShape(14.dp),keyboardOptions=KeyboardOptions(capitalization=KeyboardCapitalization.Sentences),colors=OutlinedTextFieldDefaults.colors(focusedBorderColor=Purple,unfocusedBorderColor=Muted.copy(alpha=.45f),focusedLabelColor=Cyan,cursorColor=Cyan,focusedTextColor=ink,unfocusedTextColor=ink,focusedContainerColor=panel.copy(alpha=.55f),unfocusedContainerColor=panel.copy(alpha=.35f)))
+ OutlinedTextField(value=value,onValueChange=change,label={Text(label)},modifier=Modifier.fillMaxWidth().padding(vertical=5.dp).shadow(4.dp,RoundedCornerShape(15.dp)),shape=RoundedCornerShape(15.dp),keyboardOptions=KeyboardOptions(capitalization=KeyboardCapitalization.Sentences),colors=OutlinedTextFieldDefaults.colors(focusedBorderColor=Cyan,unfocusedBorderColor=Purple.copy(alpha=.4f),focusedLabelColor=Cyan,cursorColor=Cyan,focusedTextColor=ink,unfocusedTextColor=ink,focusedContainerColor=panel.copy(alpha=.75f),unfocusedContainerColor=panel.copy(alpha=.45f)))
 }
+
 @Composable
 private fun ListCard(number:String,title:String,subtitle:String,panel:Color,ink:Color,muted:Color,accent:Color,click:()->Unit) {
- Surface(onClick=click,modifier=Modifier.fillMaxWidth().padding(vertical=5.dp),shape=RoundedCornerShape(16.dp),color=panel,border=BorderStroke(1.dp,accent.copy(alpha=.3f))){
-  Row(Modifier.padding(14.dp),verticalAlignment=Alignment.CenterVertically){
-   Box(Modifier.size(39.dp).clip(RoundedCornerShape(12.dp)).background(accent.copy(alpha=.15f)),contentAlignment=Alignment.Center){Text(number,color=accent,fontSize=13.sp,fontWeight=FontWeight.Bold)}
+ Surface(onClick=click,modifier=Modifier.fillMaxWidth().padding(vertical=5.dp).shadow(7.dp,RoundedCornerShape(17.dp)),shape=RoundedCornerShape(17.dp),color=panel,border=BorderStroke(1.dp,accent.copy(alpha=.34f))) {
+  Row(Modifier.background(Brush.horizontalGradient(listOf(accent.copy(alpha=.09f),panel))).padding(14.dp),verticalAlignment=Alignment.CenterVertically) {
+   Box(Modifier.size(42.dp).shadow(5.dp,RoundedCornerShape(13.dp)).clip(RoundedCornerShape(13.dp)).background(Brush.linearGradient(listOf(accent.copy(alpha=.3f),accent.copy(alpha=.08f)))).border(1.dp,accent.copy(alpha=.5f),RoundedCornerShape(13.dp)),contentAlignment=Alignment.Center){Text(number,color=accent,fontSize=13.sp,fontWeight=FontWeight.ExtraBold)}
    Spacer(Modifier.width(11.dp))
    Column(Modifier.weight(1f)){Text(title,color=ink,fontSize=13.sp,fontWeight=FontWeight.Bold);Spacer(Modifier.height(3.dp));Text(subtitle,color=muted,fontSize=10.sp,lineHeight=16.sp)}
    Text("‹",color=accent,fontSize=23.sp,fontWeight=FontWeight.Bold)
   }
  }
 }
+
 @Composable
 private fun ContentPanel(title:String,body:String,panel:Color,ink:Color,action:(()->Unit)?=null) {
- Column(Modifier.fillMaxWidth().padding(vertical=6.dp).clip(RoundedCornerShape(17.dp)).background(panel).border(1.dp,Purple.copy(alpha=.22f),RoundedCornerShape(17.dp)).padding(15.dp)){
-  Text(title,color=Gold,fontSize=12.sp,fontWeight=FontWeight.Bold);Spacer(Modifier.height(7.dp));Text(body,color=ink,fontSize=13.sp,lineHeight=23.sp)
-  if(action!=null) TextButton(onClick=action,contentPadding=PaddingValues(0.dp)){Text("کپی متن این بخش",color=Cyan,fontSize=11.sp)}
+ Column(Modifier.fillMaxWidth().padding(vertical=6.dp).shadow(7.dp,RoundedCornerShape(18.dp)).clip(RoundedCornerShape(18.dp)).background(Brush.linearGradient(listOf(Purple.copy(alpha=.09f),panel,Blue.copy(alpha=.04f)))).border(1.dp,Purple.copy(alpha=.27f),RoundedCornerShape(18.dp)).padding(15.dp)) {
+  Text(title,color=Gold,fontSize=12.sp,fontWeight=FontWeight.Bold)
+  Spacer(Modifier.height(7.dp))
+  Text(body,color=ink,fontSize=13.sp,lineHeight=23.sp)
+  if(action!=null) TextButton(onClick=action,contentPadding=PaddingValues(0.dp)){Text("کپی متن این بخش  ↗",color=Cyan,fontSize=11.sp,fontWeight=FontWeight.Bold)}
  }
 }
+
 private fun copyText(context:Context,text:String) {
  val clipboard=context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
  clipboard.setPrimaryClip(ClipData.newPlainText("ARVAN HOOK ENGINE",text))
