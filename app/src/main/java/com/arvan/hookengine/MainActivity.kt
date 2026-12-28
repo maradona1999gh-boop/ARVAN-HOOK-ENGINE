@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -92,6 +93,15 @@ private fun ArvanApp() {
  var formulaIndex by remember { mutableIntStateOf(-1) }
  var completed by remember { mutableStateOf(prefs.getStringSet("completed_lessons", emptySet())?.toSet() ?: emptySet()) }
  var history by remember { mutableStateOf(prefs.getString("hook_history", "") ?: "") }
+ // Handle the Android system Back button according to the in-app navigation stack.
+ // Detail screens return to their parent section; top-level sections return home.
+ BackHandler(enabled = page != "home" || lessonIndex >= 0 || formulaIndex >= 0) {
+  when {
+   lessonIndex >= 0 -> lessonIndex = -1
+   formulaIndex >= 0 -> formulaIndex = -1
+   page != "home" -> page = "home"
+  }
+ }
  val panel = if (light) LightPanel else Panel
  val ink = if (light) LightText else White
  val muted = if (light) LightMuted else Muted
