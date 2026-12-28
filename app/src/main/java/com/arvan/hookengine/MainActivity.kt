@@ -134,6 +134,8 @@ private fun ArvanApp() {
      "scenario" -> ScenarioStudioPage(panel, ink, muted, { page = "home" })
      "scenarioBank" -> ScenarioBankPage(panel, ink, muted, { page = "home" })
      "story" -> StoryStudioPage(panel, ink, muted, { page = "home" })
+     "creativeLab" -> CreativeLabPage(panel, ink, muted, { page = "home" })
+     "ideaLab" -> CampaignIdeaLabPage(panel, ink, muted, { page = "home" })
      "history" -> HistoryPage(panel, ink, muted, history, { history = ""; prefs.edit().putString("hook_history", "").apply() }, context, { page = "home" })
     }
     Spacer(Modifier.height(26.dp))
@@ -189,7 +191,7 @@ private fun HomePage(panel: Color, ink: Color, muted: Color, done: Int, saved: I
     Spacer(Modifier.width(7.dp))
     Text("ENGINE READY  •  OFFLINE",color=Cyan,fontSize=9.sp,fontWeight=FontWeight.Bold,letterSpacing=1.sp)
     Spacer(Modifier.weight(1f))
-    Text("V 2.0  /  ARVAN",color=Color(0xFFCFB9FF),fontSize=8.sp,fontWeight=FontWeight.Bold)
+    Text("V 3.0  /  ARVAN",color=Color(0xFFCFB9FF),fontSize=8.sp,fontWeight=FontWeight.Bold)
    }
   }
  }
@@ -217,7 +219,12 @@ private fun HomePage(panel: Color, ink: Color, muted: Color, done: Int, saved: I
   DashCard("بانک الگوهای سناریو","۲۰ الگوی روزمحور","▤",Gold,Modifier.weight(1f)){go("scenarioBank")}
  }
  Spacer(Modifier.height(11.dp))
- DashCard("استودیو طراحی استوری","عکس خودت + فونت + کادر + استیکر","▧",Cyan,Modifier.fillMaxWidth().height(112.dp)){go("story")}
+ DashCard("استودیو طراحی استوری","ویرایشگر متن و تصویر","▧",Cyan,Modifier.fillMaxWidth().height(112.dp)){go("story")}
+ Spacer(Modifier.height(10.dp))
+ Row(horizontalArrangement=Arrangement.spacedBy(11.dp)) {
+  DashCard("کارگاه خلاقیت قلاب","آموزش و ضدکلیشه","✧",Purple,Modifier.weight(1f)){go("creativeLab")}
+  DashCard("ایده‌پردازی کمپین","کشف زاویه و ایده مرکزی","⌘",Blue,Modifier.weight(1f)){go("ideaLab")}
+ }
  Spacer(Modifier.height(11.dp))
  DashCard("تاریخچه قلاب‌ها","$saved خروجی ذخیره‌شده","▤",Purple,Modifier.fillMaxWidth().height(112.dp)){go("history")}
  Spacer(Modifier.height(17.dp))
