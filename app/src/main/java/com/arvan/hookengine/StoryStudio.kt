@@ -110,7 +110,7 @@ private fun renderArvanStory(source:Bitmap,text:String,sticker:String,color:Int,
  if(sticker.isNotBlank()){val sp=Paint(Paint.ANTI_ALIAS_FLAG).apply{this.color=color;textSize=100f;textAlign=Paint.Align.CENTER;this.typeface=Typeface.DEFAULT_BOLD;setShadowLayer(7f,1f,3f,NativeColor.BLACK)};canvas.drawText(sticker,w/2f,790f,sp)}
  val layout=StaticLayout.Builder.obtain(text,0,text.length,paint,900).setAlignment(Layout.Alignment.ALIGN_CENTER).setTextDirection(TextDirectionHeuristics.RTL).setIncludePad(false).build()
  val left=(w-layout.width)/2f;val top=900f-layout.height/2f
- if(textBox>0){val bg=Paint(Paint.ANTI_ALIAS_FLAG).apply{this.color=when(textBox){1->NativeColor.argb(155,0,0,0);2->NativeColor.argb(220,255,255,255);else->NativeColor.argb(190,155,85,255)}};canvas.drawRoundRect(RectF(left-35f,top-28f,left+layout.width+35f,top+layout.height+28f),if(textBox==2)4f else 28f,bg);if(textBox==2)paint.color=NativeColor.rgb(20,25,40)}
+ if(textBox>0){val bg=Paint(Paint.ANTI_ALIAS_FLAG).apply{this.color=when(textBox){1->NativeColor.argb(155,0,0,0);2->NativeColor.argb(220,255,255,255);else->NativeColor.argb(190,155,85,255)}};canvas.drawRoundRect(RectF(left-35f,top-28f,left+layout.width+35f,top+layout.height+28f),if(textBox==2)4f else 28f,if(textBox==2)4f else 28f,bg);if(textBox==2)paint.color=NativeColor.rgb(20,25,40)}
  canvas.save();canvas.translate(left,top);layout.draw(canvas);canvas.restore()
  return out
 }
