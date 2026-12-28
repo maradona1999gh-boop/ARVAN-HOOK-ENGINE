@@ -561,8 +561,25 @@ private fun HistoryPage(panel:Color,ink:Color,muted:Color,history:String,clear:(
 
 @Composable
 private fun PageHeader(title:String,subtitle:String,back:()->Unit,ink:Color) {
- TextButton(onClick=back,contentPadding=PaddingValues(horizontal=0.dp,vertical=4.dp)){Text("← بازگشت به مرکز فرماندهی",color=Cyan,fontSize=12.sp,fontWeight=FontWeight.SemiBold)}
- Column(Modifier.fillMaxWidth().shadow(10.dp,RoundedCornerShape(19.dp)).clip(RoundedCornerShape(19.dp)).background(Brush.linearGradient(listOf(Color(0xFF25204D),Col@Composable
+ TextButton(onClick=back,contentPadding=PaddingValues(horizontal=0.dp,vertical=4.dp)) {
+  Text("← بازگشت به مرکز فرماندهی",color=Cyan,fontSize=12.sp,fontWeight=FontWeight.SemiBold)
+ }
+ Column(
+  Modifier.fillMaxWidth()
+   .shadow(10.dp,RoundedCornerShape(19.dp))
+   .clip(RoundedCornerShape(19.dp))
+   .background(Brush.linearGradient(listOf(Color(0xFF25204D),Color(0xFF151B3B),Color(0xFF102A4B))))
+   .border(1.dp,Purple.copy(alpha=.55f),RoundedCornerShape(19.dp))
+   .padding(18.dp)
+ ) {
+  Text(subtitle,color=Cyan,fontSize=9.sp,fontWeight=FontWeight.Bold,letterSpacing=1.4.sp)
+  Spacer(Modifier.height(7.dp))
+  Text(title,color=ink,fontSize=21.sp,fontWeight=FontWeight.ExtraBold)
+ }
+ Spacer(Modifier.height(12.dp))
+}
+
+@Composable
 private fun InputField(label:String,value:String,change:(String)->Unit,panel:Color,ink:Color) {
  OutlinedTextField(value=value,onValueChange=change,label={Text(label)},modifier=Modifier.fillMaxWidth().padding(vertical=5.dp).shadow(4.dp,RoundedCornerShape(15.dp)),shape=RoundedCornerShape(15.dp),keyboardOptions=KeyboardOptions(capitalization=KeyboardCapitalization.Sentences),colors=OutlinedTextFieldDefaults.colors(focusedBorderColor=Cyan,unfocusedBorderColor=Purple.copy(alpha=.4f),focusedLabelColor=Cyan,cursorColor=Cyan,focusedTextColor=ink,unfocusedTextColor=ink,focusedContainerColor=panel.copy(alpha=.75f),unfocusedContainerColor=panel.copy(alpha=.45f)))
 }
