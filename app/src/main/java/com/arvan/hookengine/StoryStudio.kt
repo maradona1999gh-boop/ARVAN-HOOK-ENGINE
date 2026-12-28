@@ -115,5 +115,6 @@ private fun renderArvanStory(source:Bitmap,text:String,secondaryText:String,stic
  val left=(w-layout.width)/2f;val top=900f-layout.height/2f+(position-50f)*12f
  if(textBox>0){val bg=Paint(Paint.ANTI_ALIAS_FLAG).apply{this.color=when(textBox){1->NativeColor.argb(155,0,0,0);2->NativeColor.argb(220,255,255,255);else->NativeColor.argb(190,155,85,255)}};canvas.drawRoundRect(RectF(left-35f,top-28f,left+layout.width+35f,top+layout.height+28f),if(textBox==2)4f else 28f,if(textBox==2)4f else 28f,bg);if(textBox==2)paint.color=NativeColor.rgb(20,25,40)}
  canvas.save();canvas.translate(left,top);layout.draw(canvas);canvas.restore()
+ if(secondaryText.isNotBlank()){val secondPaint=TextPaint(Paint.ANTI_ALIAS_FLAG).apply{this.color=if(textBox==2)NativeColor.rgb(20,25,40) else color;textSize=size*.72f;this.typeface=typeface;textAlign=Paint.Align.CENTER;setShadowLayer(3f,1f,2f,NativeColor.BLACK)};val second=StaticLayout.Builder.obtain(secondaryText,0,secondaryText.length,secondPaint,900).setAlignment(Layout.Alignment.ALIGN_CENTER).setTextDirection(TextDirectionHeuristics.RTL).setIncludePad(false).build();canvas.save();canvas.translate(left,top+layout.height+50f);second.draw(canvas);canvas.restore()}
  return out
 }
