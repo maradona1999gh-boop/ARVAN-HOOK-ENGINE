@@ -201,7 +201,7 @@ private fun HomePage(panel: Color, ink: Color, muted: Color, done: Int, saved: I
    Text("مرکز فرماندهی",color=ink,fontSize=21.sp,fontWeight=FontWeight.ExtraBold)
    Text("ابزارهای اصلی آروان",color=muted,fontSize=11.sp)
   }
-  Pill("۷ ماژول تخصصی",Cyan)
+  Pill("۹ ماژول تخصصی",Cyan)
  }
  Spacer(Modifier.height(13.dp))
  Row(horizontalArrangement=Arrangement.spacedBy(11.dp)) {
