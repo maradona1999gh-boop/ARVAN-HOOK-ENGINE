@@ -481,7 +481,7 @@ private fun CampaignPage(panel:Color,ink:Color,muted:Color,context:Context,back:
   listOf(7,10,14,21).forEach { n -> FilterChip(selected=duration==n,onClick={duration=n;generated=false},label={Text("$n روز")},colors=FilterChipDefaults.filterChipColors(selectedContainerColor=Purple,selectedLabelColor=White)) }
  }
  Text("ساختار: وارم‌آپ بدون فروش مستقیم ← استراتژی و متقاعدسازی ← آماده‌سازی خرید ← روز فروش ← پیگیری و تحلیل.",color=muted,fontSize=10.sp,lineHeight=17.sp)
- Button(onClick={generated=product.isNotBlank()&&audience.isNotBlank()&&pain.isNotBlank()},modifier=Modifier.fillMaxWidth().height(52.dp),colors=ButtonDefaults.buttonColors(containerColor=Purple),shape=RoundedCornerShape(15.dp)){Text("طراحی کمپین $duration روزه",color=White,fontWeight=FontWeight.Bold)}
+ Button(onClick={if(product.isBlank()||audience.isBlank()||pain.isBlank()){generated=false;Toast.makeText(context,"محصول، مخاطب و درد را کامل کن",Toast.LENGTH_SHORT).show()}else{generated=true}},modifier=Modifier.fillMaxWidth().height(52.dp),colors=ButtonDefaults.buttonColors(containerColor=Purple),shape=RoundedCornerShape(15.dp)){Text("طراحی کمپین $duration روزه",color=White,fontWeight=FontWeight.Bold)}
  if(generated) {
   val warm=(duration*30/100).coerceAtLeast(2)
   val strategy=(duration*40/100).coerceAtLeast(2)
