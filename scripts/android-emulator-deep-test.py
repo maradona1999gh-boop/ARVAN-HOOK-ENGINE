@@ -83,7 +83,7 @@ for card, heading, evidence in modules:
 
 # Verify the core hook generator rejects incomplete input with a visible validation message.
 tap_text("موتور تولید قلاب")
-tap_text("تولید ۱۰ قلاب تخصصی")
+tap_text("تولید 10 قلاب تخصصی")
 if not wait_text("برای تولید دقیق", 5):
     shot("hook-validation-failed")
     raise RuntimeError("Hook generator did not show required-field validation.")
