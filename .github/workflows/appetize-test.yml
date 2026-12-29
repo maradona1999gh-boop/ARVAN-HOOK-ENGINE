@@ -1,0 +1,71 @@
+name: Appetize Android Smoke Test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Install Android SDK packages
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Build debug APK
+        run: gradle assembleDebug
+
+      - name: Upload APK to Appetize
+        id: appetize
+        uses: appetizeio/github-action-appetize@v1.1.0
+        with:
+          apiToken: ${{ secrets.APPETIZE_API_TOKEN }}
+          publicKey: ${{ secrets.APPETIZE_PUBLIC_KEY }}
+          appFile: app/build/outputs/apk/debug/app-debug.apk
+          platform: android
+          note: "ARVAN HOOK ENGINE automated smoke test - ${{ github.sha }}"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+
+      - name: Install Playwright
+        run: |
+          npm init -y
+          npm install --no-save playwright@1.58.0
+          npx playwright install --with-deps chromium
+
+      - name: Run Appetize SDK smoke test
+        env:
+          APPETIZE_BUILD_ID: ${{ steps.appetize.outputs.publicKey }}
+          APP_PACKAGE_ID: com.arvan.hookengine
+        run: node scripts/appetize-smoke-test.mjs
+
+      - name: Upload test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARVAN-APPETIZE-TEST-RESULTS
+          path: test-results/
+          if-no-files-found: warn
+          retention-days: 14
