@@ -291,7 +291,7 @@ private fun HookEngine(panel: Color, ink: Color, muted: Color, onBack: () -> Uni
  Spacer(Modifier.height(10.dp))
  Button(onClick={
   if(product.isBlank()||audience.isBlank()||pain.isBlank()) { message="برای تولید دقیق، محصول، مخاطب و درد را کامل کن."; results=emptyList() }
-  else { results=generateHooks(product.trim(),audience.trim(),pain.trim(),desire.trim(),count); message="خروجی‌ها با ۱۲ زاویه ساخته شدند. امتیازها معیار داخلی کیفیت و اصالت‌اند." }
+  else { results=generateHooks(product.trim(),audience.trim(),pain.trim(),desire.trim(),count); message="خروجی‌ها از ۲۰ زاویه تخصصی ساخته شدند. امتیازها معیارهای داخلی و نسبی‌اند." }
  },modifier=Modifier.fillMaxWidth().height(52.dp),colors=ButtonDefaults.buttonColors(containerColor=Purple),shape=RoundedCornerShape(15.dp)) { Text("✦  تولید $count قلاب تخصصی",color=White,fontWeight=FontWeight.Bold,fontSize=15.sp) }
  if(message.isNotBlank()) { Spacer(Modifier.height(8.dp)); Text(message,color=if(results.isEmpty()) Color(0xFFFF8A8A) else Cyan,fontSize=11.sp) }
  if(results.isNotEmpty()) {
@@ -305,7 +305,7 @@ private fun HookEngine(panel: Color, ink: Color, muted: Color, onBack: () -> Uni
   }
  }
  Spacer(Modifier.height(10.dp))
- Text("محدودیت علمی: این نسخه موتور قاعده‌محور آفلاین است؛ امتیازها پیش‌بینی قطعی فروش یا جایگزین داده واقعی نیستند.",color=muted,fontSize=10.sp,lineHeight=17.sp)
+ Text("محدودیت علمی: موتور قاعده‌محور و آفلاین است. امتیاز تازگی فقط تفاوت خروجی‌ها با یکدیگر را می‌سنجد، نه اصالت در کل اینترنت؛ امتیاز کیفیت نیز پیش‌بینی فروش نیست.",color=muted,fontSize=10.sp,lineHeight=17.sp)
 }
 
 private fun generateHooks(product:String,audience:String,pain:String,desire:String,count:Int):List<HookResult> {
@@ -329,20 +329,20 @@ private fun generateHooks(product:String,audience:String,pain:String,desire:Stri
   "هزینه فرصت" to "وقتی $audience برای حل «$pain» تصمیم رو عقب می‌اندازه، چه فرصت مشخصی رو از دست می‌ده؟",
   "مقایسه معیارمحور" to "برای $audience، انتخاب $product فقط بین ارزون و گرون نیست؛ کدوم معیار واقعاً به حل «$pain» کمک می‌کنه؟",
   "قبل از خرید" to "قبل از اینکه برای حل «$pain» سراغ $product بری، این سه معیار رو بررسی کن تا انتخابت با نیازت هماهنگ باشه.",
-  "مخاطب نامناسب" to "اگر $audience انتظار داره $product بدون [شرط لازم] مشکل «$pain» رو حل کنه، شاید این انتخاب مناسبش نباشه.",
+  "مخاطب نامناسب" to "اگر $audience انتظار داره $product بدون شناخت نیاز و شرایط استفاده، مشکل «$pain» رو حل کنه، شاید باید اول معیار انتخاب رو روشن کنه.",
   "آزمایش رفتاری" to "این بار وقتی با «$pain» روبه‌رو شدی، به‌جای واکنش همیشگی یک تغییر کوچک در روش استفاده از $product امتحان کن و نتیجه رو ثبت کن."
  )
- val prior=emptyList<String>()
  val chosen=mutableListOf<HookResult>()
  for(i in 0 until count*3) {
   val pair=templates[i%templates.size]
   val shift=i/templates.size
   val text=when(shift){0->pair.second;1->pair.second.replace("شاید","ممکنه").replace("اگر","وقتی");else->pair.second.replace("دقیقاً","واقعاً").replace("تصور کن","فرض کن")}
   val norm=normalize(text)
-  val repeated=chosen.any{similarity(normalize(it.text),norm)>.76f}||prior.any{similarity(it,norm)>.82f}
+  val maxSimilarity=chosen.maxOfOrNull{similarity(normalize(it.text),norm)}?:0f
+  val repeated=maxSimilarity>.76f
   if(!repeated) {
    val quality=scoreHook(text,audience,pain)
-   val originality=(100-(prior.maxOfOrNull{(similarity(it,norm)*100).roundToInt()}?:0)).coerceIn(35,100)
+   val originality=(100-(maxSimilarity*100).roundToInt()).coerceIn(35,100)
    chosen.add(HookResult(text,pair.first,quality,originality))
   }
   if(chosen.size>=count) break
@@ -401,7 +401,7 @@ private fun HookCard(number:Int,item:HookResult,panel:Color,ink:Color,onCopy:()-
   Spacer(Modifier.height(9.dp))
   Text(item.text,color=ink,fontSize=14.sp,lineHeight=25.sp)
   Spacer(Modifier.height(10.dp))
-  Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) { Pill("کیفیت "+item.score,Purple); Pill("اصالت "+item.originality,Cyan) }
+  Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) { Pill("کیفیت "+item.score,Purple); Pill("تازگی نسبی "+item.originality,Cyan) }
   Spacer(Modifier.height(8.dp))
   Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
    OutlinedButton(onClick=onCopy,modifier=Modifier.fillMaxWidth(),border=BorderStroke(1.dp,Blue),contentPadding=PaddingValues(5.dp)){Text("کپی",color=ink,fontSize=11.sp)}
