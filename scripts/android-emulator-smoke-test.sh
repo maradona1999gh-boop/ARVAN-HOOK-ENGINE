@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-PACKAGE_ID="\${APP_PACKAGE_ID:-com.arvan.hookengine}"
+PACKAGE_ID="${APP_PACKAGE_ID:-com.arvan.hookengine}"
 APK_PATH="app/build/outputs/apk/debug/app-debug.apk"
 OUT="test-results"
 
@@ -34,7 +34,7 @@ python3 scripts/android-emulator-deep-test.py
 
 adb shell pidof "$PACKAGE_ID" | tee "$OUT/app-process.txt"
 adb logcat -d -v time > "$OUT/logcat.txt"
-if grep -E "FATAL EXCEPTION|Process: \${PACKAGE_ID}" "$OUT/logcat.txt" >/dev/null; then
+if grep -E "FATAL EXCEPTION|Process: ${PACKAGE_ID}" "$OUT/logcat.txt" >/dev/null; then
   echo "A fatal Android exception was detected." >&2
   exit 1
 fi
