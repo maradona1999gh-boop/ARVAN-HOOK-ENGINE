@@ -13,8 +13,6 @@ if (!buildId) {
 await fs.mkdir(outputDir, { recursive: true });
 
 const browser = await chromium.launch({ headless: true, args: ["--no-sandbox"] });
-let activeSession;
-
 try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   page.on("console", message => {
@@ -67,7 +65,7 @@ try {
   const uiText = typeof result.ui === "string" ? result.ui : JSON.stringify(result.ui, null, 2);
   await fs.writeFile(path.join(outputDir, "appetize-ui.json"), uiText, "utf8");
 
-  const imageData = result.screenshotBase64.replace(/^data:image\\/\\w+;base64,/, "");
+  const imageData = result.screenshotBase64.replace(/^data:image\/\w+;base64,/, "");
   await fs.writeFile(path.join(outputDir, "appetize-screen.png"), Buffer.from(imageData, "base64"));
 
   const containsPackage = uiText.includes(packageId);
@@ -81,7 +79,7 @@ try {
     "- Screenshot: appetize-screen.png",
     "",
     "This is a launch/screenshot smoke test, not a complete functional or visual QA pass."
-  ].join("\\n");
+  ].join("\n");
   await fs.writeFile(path.join(outputDir, "summary.md"), summary, "utf8");
 
   if (!result.ui) throw new Error("Appetize returned an empty UI tree.");
