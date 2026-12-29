@@ -12,7 +12,7 @@ permissions:
 jobs:
   build-and-test:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -47,28 +47,28 @@ jobs:
           platform: android
           note: "ARVAN HOOK ENGINE automated smoke test - ${{ github.sha }}"
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v5
-        with:
-          node-version: "24"
-
-      - name: Install Playwright
+      - name: Enable KVM
         run: |
-          npm init -y
-          npm install --no-save playwright@1.58.0
-          npx playwright install chromium
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
 
-      - name: Run Appetize SDK smoke test
-        env:
-          APPETIZE_BUILD_ID: ${{ steps.appetize.outputs.publicKey }}
-          APP_PACKAGE_ID: com.arvan.hookengine
-        run: node scripts/appetize-smoke-test.mjs
+      - name: Run on Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: bash scripts/android-emulator-smoke-test.sh
 
       - name: Upload test evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ARVAN-APPETIZE-TEST-RESULTS
+          name: ARVAN-ANDROID-EMULATOR-TEST-RESULTS
           path: test-results/
           if-no-files-found: warn
           retention-days: 14
