@@ -92,6 +92,8 @@ private fun ArvanApp() {
  var lessonIndex by remember { mutableIntStateOf(-1) }
  var formulaIndex by remember { mutableIntStateOf(-1) }
  var completed by remember { mutableStateOf(prefs.getStringSet("completed_lessons", emptySet())?.toSet() ?: emptySet()) }
+ val scrollState = rememberScrollState()
+ LaunchedEffect(page, lessonIndex, formulaIndex) { scrollState.scrollTo(0) }
  // Clear legacy hook-history data after retiring that module.
  LaunchedEffect(Unit) { prefs.edit().remove("hook_history").apply() }
  // Handle the Android system Back button according to the in-app navigation stack.
@@ -115,7 +117,7 @@ private fun ArvanApp() {
      drawCircle(Brush.radialGradient(listOf(Blue.copy(alpha=.12f), Color.Transparent)),radius=250.dp.toPx(),center=androidx.compose.ui.geometry.Offset(size.width*.88f,size.height*.83f))
     }
    }
-   Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 17.dp)) {
+   Column(Modifier.fillMaxSize().verticalScroll(scrollState).padding(horizontal = 17.dp)) {
     Spacer(Modifier.height(18.dp))
     Header(light, ink, muted) { light = !light; prefs.edit().putBoolean("light_mode", light).apply() }
     Spacer(Modifier.height(18.dp))
