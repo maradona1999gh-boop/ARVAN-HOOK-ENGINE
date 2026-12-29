@@ -178,7 +178,7 @@ private fun HomePage(panel: Color, ink: Color, muted: Color, done: Int, go: (Str
    }
    Column {
     Text("فرماندهی دنیای",color=White,fontSize=15.sp,fontWeight=FontWeight.Medium)
-    Text("قلاب‌نویسی",color=White,fontSize=31.sp,fontWeight=FontWeight.Black,letterSpacing=(-.5).sp)
+    Text("قلاب‌نویسی",modifier=Modifier.fillMaxWidth(),color=White,fontSize=29.sp,fontWeight=FontWeight.Black,letterSpacing=(-.5).sp,maxLines=1,softWrap=false)
     Text("از شناخت مخاطب تا طراحی مسیر متقاعدسازی",color=Color(0xFFD8D8F2),fontSize=11.sp)
    }
    Row(verticalAlignment=Alignment.CenterVertically) {
@@ -186,7 +186,7 @@ private fun HomePage(panel: Color, ink: Color, muted: Color, done: Int, go: (Str
     Spacer(Modifier.width(7.dp))
     Text("ENGINE READY  •  OFFLINE",color=Cyan,fontSize=9.sp,fontWeight=FontWeight.Bold,letterSpacing=1.sp)
     Spacer(Modifier.weight(1f))
-    Text("V 3.0  /  ARVAN",color=Color(0xFFCFB9FF),fontSize=8.sp,fontWeight=FontWeight.Bold)
+    Text("V 3.1  /  ARVAN",color=Color(0xFFCFB9FF),fontSize=8.sp,fontWeight=FontWeight.Bold)
    }
   }
  }
