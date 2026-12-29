@@ -91,9 +91,12 @@ shot("hook-generator-validation")
 back_home()
 
 # Verify theme switch is present and the app remains alive after toggling.
+for _ in range(4):
+    adb("shell", "input", "swipe", "850", "500", "850", "2100", "350")
+    time.sleep(.25)
 tap_text("☼")
 time.sleep(.6)
-if not has_text("ARVAN"):
+if not has_text("☾"):
     raise RuntimeError("Header missing after theme toggle.")
 shot("home-theme-toggled")
 
