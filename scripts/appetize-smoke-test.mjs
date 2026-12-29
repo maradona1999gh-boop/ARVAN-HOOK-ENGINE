@@ -13,8 +13,6 @@ if (!buildId) {
 await fs.mkdir(outputDir, { recursive: true });
 
 const browser = await chromium.launch({ headless: true, args: ["--no-sandbox"] });
-let session;
-
 try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   page.on("console", message => {
@@ -50,24 +48,25 @@ try {
   const result = await page.evaluate(async ({ packageId }) => {
     const client = await window.appetize.getClient("#appetize");
     const activeSession = await client.startSession();
-    window.__arvanAppetizeSession = activeSession;
+    try {
+      await activeSession.launchApp(packageId);
+      await new Promise(resolve => setTimeout(resolve, 8000));
 
-    await activeSession.launchApp(packageId);
-    await new Promise(resolve => setTimeout(resolve, 8000));
+      const ui = await activeSession.getUI();
+      const shot = await activeSession.screenshot("base64");
 
-    const ui = await activeSession.getUI();
-    const shot = await activeSession.screenshot("base64");
-
-    return {
-      ui,
-      screenshotBase64: shot.data,
-      mimeType: shot.mimeType || "image/png",
-      app: activeSession.app || null,
-      device: activeSession.device || null
-    };
+      return {
+        ui,
+        screenshotBase64: shot.data,
+        mimeType: shot.mimeType || "image/png",
+        app: activeSession.app || null,
+        device: activeSession.device || null
+      };
+    } finally {
+      // End the hosted device session so the CI job does not leave it running.
+      await activeSession.end();
+    }
   }, { packageId });
-
-  session = true;
 
   const uiText = typeof result.ui === "string" ? result.ui : JSON.stringify(result.ui, null, 2);
   await fs.writeFile(path.join(outputDir, "appetize-ui.json"), uiText, "utf8");
@@ -92,10 +91,5 @@ try {
   if (!result.ui) throw new Error("Appetize returned an empty UI tree.");
   console.log(summary);
 } finally {
-  if (session) {
-    // Release the hosted device session even if later evidence handling fails.
-    await browser.close();
-  } else {
-    await browser.close();
-  }
+  await browser.close();
 }
