@@ -75,7 +75,7 @@ fun ScenarioStudioPage(panel:Color,ink:Color,muted:Color,back:()->Unit) {
      "۳ | امید • امکان تغییر" to "خبر خوب این است که برای حرکت به سمت «$desire» لازم نیست همه‌چیز را یک‌باره عوض کنی. اولین قدم، شناخت علت و انتخاب مسیر درست است.\n\nیک اقدام کوچک و قابل اجرا آموزش بده.",
      "۴ | پل • معرفی مسیر" to bridge,
      "۵ | اعتماد • مدرک" to "برای اینکه فقط به حرف اکتفا نکنیم: $evidence\n\nمدرک باید واقعی، مرتبط و با اجازه انتشار باشد. نتیجه تضمینی نساز.",
-     "۶ | اقدام • CTA" to if(phase=="روز فروش")"شرایط پیشنهاد، قیمت و نحوه دریافت را شفاف بنویس.\n\n$cta" else "اگر این مسئله برایت آشناست، تجربه‌ات را بگو یا سؤال اصلی‌ات را بپرس.\n\n"+cta
+     "۶ | اقدام • CTA" to if(phase=="روز فروش")"شرایط پیشنهاد، قیمت و نحوه دریافت را شفاف بنویس.\n\n$cta" else if(phase=="وارم‌آپ")"اگر این موقعیت را تجربه کردی، تجربه‌ات را بگو یا در نظرسنجی شرکت کن." else "اگر این مسئله برایت آشناست، تجربه‌ات را بگو یا سؤال اصلی‌ات را بپرس.\n\n"+cta
     )
    }
   },modifier=Modifier.fillMaxWidth().height(52.dp),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF9B55FF)),shape=RoundedCornerShape(15.dp)){Text("ساخت سناریوی زنجیره‌ای",color=Color.White,fontWeight=FontWeight.Bold)}
