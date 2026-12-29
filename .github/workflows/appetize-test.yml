@@ -56,7 +56,7 @@ jobs:
         run: |
           npm init -y
           npm install --no-save playwright@1.58.0
-          npx playwright install --with-deps chromium
+          npx playwright install chromium
 
       - name: Run Appetize SDK smoke test
         env:
