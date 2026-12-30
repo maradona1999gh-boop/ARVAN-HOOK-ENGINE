@@ -1,5 +1,7 @@
 package com.arvan.hookengine
 
+import kotlin.math.roundToInt
+
 data class HookResult(val text: String, val angle: String, val score: Int, val originality: Int)
 
 /**
