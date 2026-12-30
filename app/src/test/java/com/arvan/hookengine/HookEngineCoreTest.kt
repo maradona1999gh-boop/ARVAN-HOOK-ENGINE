@@ -42,4 +42,34 @@ class HookEngineCoreTest {
         val second = HookEngineCore.generateHooks(product, audience, pain, desire, 20)
         assertEquals(first, second)
     }
+    @Test
+    fun rejectsBlankRequiredInputs() {
+        assertThrows(IllegalArgumentException::class.java) {
+            HookEngineCore.generateHooks(" ", audience, pain, desire, 10)
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            HookEngineCore.generateHooks(product, " ", pain, desire, 10)
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            HookEngineCore.generateHooks(product, audience, " ", desire, 10)
+        }
+    }
+
+    @Test
+    fun rejectsUnsupportedOutputCounts() {
+        assertThrows(IllegalArgumentException::class.java) {
+            HookEngineCore.generateHooks(product, audience, pain, desire, 0)
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            HookEngineCore.generateHooks(product, audience, pain, desire, 21)
+        }
+    }
+
+    @Test
+    fun trimsUserInputsBeforeGeneration() {
+        val clean = HookEngineCore.generateHooks(product, audience, pain, desire, 5)
+        val padded = HookEngineCore.generateHooks("  $product  ", "  $audience  ", "  $pain  ", "  $desire  ", 5)
+        assertEquals(clean, padded)
+    }
+
 }
