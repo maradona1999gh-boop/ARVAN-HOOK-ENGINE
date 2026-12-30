@@ -78,8 +78,8 @@ fun ScenarioStudioPage(panel:Color,ink:Color,muted:Color,back:()->Unit) {
   if(result.isNotEmpty()){
    val p=scenarioPatterns[selectedPattern]
    ScenarioPanel("الگوی استفاده‌شده: "+p.title,"روز مناسب: "+p.phase+"\nفرمول: "+p.formula+"\nهدف: "+p.purpose,panel,ink)
-   result.forEach{(title,body)->ScenarioPanel(title,body,panel,ink){scenarioCopy(context,title+"\n\n"+body)}}
-   OutlinedButton(onClick={scenarioCopy(context,result.joinToString("\n\n"){it.first+"\n"+it.second})},modifier=Modifier.fillMaxWidth()){Text("کپی کل سناریو",color=ink)}
+   result.forEach{beat->ScenarioPanel(beat.title,beat.body,panel,ink){scenarioCopy(context,beat.title+"\n\n"+beat.body)}}
+   OutlinedButton(onClick={scenarioCopy(context,result.joinToString("\n\n"){it.title+"\n"+it.body})},modifier=Modifier.fillMaxWidth()){Text("کپی کل سناریو",color=ink)}
   }
   Text("قبل از انتشار، جای‌خالی‌ها را با تجربه واقعی، آمار معتبر، مدرک و زبان برند خودت تکمیل کن. این موتور متن پایه می‌سازد؛ جایگزین شناخت محصول و بازبینی انسانی نیست.",color=muted,fontSize=10.sp,lineHeight=17.sp)
  }
