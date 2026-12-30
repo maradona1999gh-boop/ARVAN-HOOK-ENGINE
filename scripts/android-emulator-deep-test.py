@@ -96,8 +96,16 @@ def wait_any(targets, seconds=25):
     return None
 
 def shot(name):
-    adb("shell", "screencap", "-p", "/sdcard/" + name + ".png")
-    adb("pull", "/sdcard/" + name + ".png", OUT + "/" + name + ".png")
+    # Stream PNG bytes directly from the emulator. This avoids intermittent
+    # /sdcard pull failures observed on hosted Android emulators.
+    result = subprocess.run(
+        ["adb", "exec-out", "screencap", "-p"],
+        check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE
+    )
+    if not result.stdout.startswith(b"\x89PNG\r\n\x1a\n"):
+        raise RuntimeError("Emulator screencap did not return a valid PNG for " + name)
+    with open(OUT + "/" + name + ".png", "wb") as image:
+        image.write(result.stdout)
 
 def diagnostics(name):
     try:
