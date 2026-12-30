@@ -54,6 +54,15 @@ fun ScenarioStudioPage(panel:Color,ink:Color,muted:Color,back:()->Unit) {
  Column(Modifier.fillMaxWidth()){
   PageHeader("موتور سناریونویسی","ARVAN SCENARIO ENGINE",back,ink)
   Text("سناریو را بر اساس آواتار، مرحله کمپین و هدف همان روز بساز. خروجی به شکل زنجیره استوری است، نه چند متن جدا از هم.",color=muted,fontSize=12.sp,lineHeight=21.sp)
+  SavedCampaignProjectPicker(ink,muted){project->
+   product=project.product.name
+   audience=project.avatars.joinToString("، "){it.label}
+   pain=project.avatars.flatMap{it.pains}.distinct().joinToString("، ")
+   desire=project.avatars.flatMap{it.desires}.distinct().joinToString("، ")
+   offer=project.product.priceDescription
+   proof=project.evidence.joinToString("\n"){it.description}
+   result=emptyList()
+  }
   ScenarioField("محصول یا خدمت",product,{product=it},panel,ink);ScenarioField("آواتار دقیق مخاطب",audience,{audience=it},panel,ink);ScenarioField("درد یا مانع واقعی",pain,{pain=it},panel,ink);ScenarioField("نتیجه مطلوب",desire,{desire=it},panel,ink);ScenarioField("پیشنهاد یا راه‌حل (اختیاری)",offer,{offer=it},panel,ink);ScenarioField("مدرک واقعی اعتمادساز (اختیاری)",proof,{proof=it},panel,ink);ScenarioField("اقدام مورد انتظار / CTA",cta,{cta=it},panel,ink)
   Text("مرحله کمپین",color=ink,fontSize=13.sp,fontWeight=FontWeight.Bold)
   Row(horizontalArrangement=Arrangement.spacedBy(5.dp)){listOf("وارم‌آپ","استراتژی","پیش‌فروش","روز فروش","پیگیری").forEach{FilterChip(selected=phase==it,onClick={phase=it},label={Text(it,fontSize=10.sp)})}}
