@@ -7,6 +7,8 @@ package com.arvan.hookengine
  */
 object CampaignStrategyEngineCore {
  fun campaignPhase(day:Int,total:Int,product:String,audience:String,pain:String,desire:String,offer:String,proof:String,bonus:String,price:String,capacity:String):Pair<String,String> {
+  require(total in 7..60) { "Campaign duration must be between 7 and 60 days." }
+  require(day in 0 until total) { "Campaign day index is out of range." }
   val warm=(total*30/100).coerceAtLeast(2)
   val strategy=(total*40/100).coerceAtLeast(2)
   val prep=if(total>=14) 2 else 1
@@ -48,6 +50,8 @@ object CampaignStrategyEngineCore {
  }
  
  fun campaignBlueprint(day:Int,total:Int,product:String,audience:String,pain:String,desire:String,offer:String,proof:String,bonus:String,price:String,capacity:String):String {
+  require(total in 7..60) { "Campaign duration must be between 7 and 60 days." }
+  require(day in 0 until total) { "Campaign day index is out of range." }
   val warm=(total*30/100).coerceAtLeast(2)
   val strategy=(total*40/100).coerceAtLeast(2)
   val prep=if(total>=14)2 else 1
