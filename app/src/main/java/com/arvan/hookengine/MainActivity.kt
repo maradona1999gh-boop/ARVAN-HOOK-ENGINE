@@ -279,6 +279,14 @@ private fun HookEngine(panel: Color, ink: Color, muted: Color, onBack: () -> Uni
  var message by remember { mutableStateOf("") }
  PageHeader("موتور تولید قلاب","EXPERT HOOK GENERATOR",onBack,ink)
  Text("اطلاعات واقعی محصول و مخاطب را وارد کن تا خروجی‌ها زاویه‌های متفاوت داشته باشند.",color=muted,fontSize=12.sp,lineHeight=21.sp)
+ SavedCampaignProjectPicker(ink,muted){project->
+  product=project.product.name
+  audience=project.avatars.joinToString("، "){it.label}
+  pain=project.avatars.flatMap{it.pains}.distinct().joinToString("، ")
+  desire=project.avatars.flatMap{it.desires}.distinct().joinToString("، ")
+  results=emptyList()
+  message="اطلاعات پروژه بارگذاری شد."
+ }
  Spacer(Modifier.height(13.dp))
  InputField("محصول یا خدمت",product,{product=it},panel,ink)
  InputField("آواتار دقیق مخاطب",audience,{audience=it},panel,ink)
