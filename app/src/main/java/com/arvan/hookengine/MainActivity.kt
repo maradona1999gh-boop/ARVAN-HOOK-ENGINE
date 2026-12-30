@@ -292,7 +292,7 @@ private fun HookEngine(panel: Color, ink: Color, muted: Color, onBack: () -> Uni
  Spacer(Modifier.height(10.dp))
  Button(onClick={
   if(product.isBlank()||audience.isBlank()||pain.isBlank()) { message="برای تولید دقیق، محصول، مخاطب و درد را کامل کن."; results=emptyList() }
-  else { results=generateHooks(product.trim(),audience.trim(),pain.trim(),desire.trim(),count); message="خروجی‌ها از ۲۰ زاویه تخصصی ساخته شدند. امتیازها معیارهای داخلی و نسبی‌اند." }
+  else { results=HookEngineCore.generateHooks(product.trim(),audience.trim(),pain.trim(),desire.trim(),count); message="خروجی‌ها از ۲۰ زاویه تخصصی ساخته شدند. امتیازها معیارهای داخلی و نسبی‌اند." }
  },modifier=Modifier.fillMaxWidth().height(52.dp),colors=ButtonDefaults.buttonColors(containerColor=Purple),shape=RoundedCornerShape(15.dp)) { Text("✦  تولید $count قلاب تخصصی",color=White,fontWeight=FontWeight.Bold,fontSize=15.sp) }
  if(message.isNotBlank()) { Spacer(Modifier.height(8.dp)); Text(message,color=if(results.isEmpty()) Color(0xFFFF8A8A) else Cyan,fontSize=11.sp) }
  if(results.isNotEmpty()) {
