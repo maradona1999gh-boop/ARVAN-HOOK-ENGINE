@@ -38,9 +38,10 @@ class CampaignProjectRepository(context: Context) :
             put(COL_UPDATED_AT, System.currentTimeMillis())
             put(COL_PAYLOAD, encode(project).toString())
         }
-        writableDatabase.insertWithOnConflict(
+        val rowId = writableDatabase.insertWithOnConflict(
             TABLE_PROJECTS, null, values, SQLiteDatabase.CONFLICT_REPLACE
         )
+        check(rowId != -1L) { "Could not save campaign project: ${project.id}" }
     }
 
     fun get(id: String): CampaignProject? {
@@ -111,6 +112,9 @@ class CampaignProjectRepository(context: Context) :
     }
 
     private fun decode(json: JSONObject): CampaignProject {
+        require(json.optInt("schemaVersion", -1) == PROJECT_SCHEMA_VERSION) {
+            "Unsupported campaign project schema version."
+        }
         val productJson = json.getJSONObject("product")
         val avatarsJson = json.getJSONArray("avatars")
         val evidenceJson = json.getJSONArray("evidence")
@@ -123,7 +127,7 @@ class CampaignProjectRepository(context: Context) :
                 pains = readStrings(item.getJSONArray("pains")),
                 desires = readStrings(item.getJSONArray("desires")),
                 objections = readStrings(item.getJSONArray("objections")),
-                awarenessLevel = enumValue(item.optString("awarenessLevel"), AwarenessLevel.PROBLEM_AWARE)
+                awarenessLevel = enumValue(item.optString("awarenessLevel"))
             )
         }
         val evidence = (0 until evidenceJson.length()).map { index ->
@@ -131,7 +135,7 @@ class CampaignProjectRepository(context: Context) :
             CampaignEvidence(
                 title = item.getString("title"),
                 description = item.getString("description"),
-                evidenceType = enumValue(item.optString("evidenceType"), EvidenceType.OTHER),
+                evidenceType = enumValue(item.optString("evidenceType")),
                 isVerified = item.optBoolean("isVerified", false)
             )
         }
@@ -148,7 +152,7 @@ class CampaignProjectRepository(context: Context) :
                 differentiators = readStrings(productJson.getJSONArray("differentiators"))
             ),
             avatars = avatars,
-            goal = enumValue(json.getString("goal"), CampaignGoal.SALES),
+            goal = enumValue(json.getString("goal")),
             durationDays = json.getInt("durationDays"),
             evidence = evidence,
             constraints = readStrings(json.getJSONArray("constraints"))
@@ -160,11 +164,13 @@ class CampaignProjectRepository(context: Context) :
     private fun readStrings(values: JSONArray) =
         (0 until values.length()).map { values.getString(it) }
 
-    private inline fun <reified T : Enum<T>> enumValue(value: String, fallback: T): T =
-        enumValues<T>().firstOrNull { it.name == value } ?: fallback
+    private inline fun <reified T : Enum<T>> enumValue(value: String): T =
+        enumValues<T>().firstOrNull { it.name == value }
+            ?: throw IllegalArgumentException("Unsupported ${T::class.java.simpleName} value: $value")
 
     companion object {
         private const val DATABASE_NAME = "arvan_campaign_projects.db"
+        private const val PROJECT_SCHEMA_VERSION = 1
         private const val DATABASE_VERSION = 1
         private const val TABLE_PROJECTS = "campaign_projects"
         private const val COL_ID = "project_id"
