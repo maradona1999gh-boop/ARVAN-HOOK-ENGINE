@@ -127,9 +127,10 @@ class CampaignProjectRepository(context: Context) :
                     put(COL_UPDATED_AT, System.currentTimeMillis())
                     put(COL_PAYLOAD, encode(project).toString())
                 }
-                db.insertWithOnConflict(
+                val rowId = db.insertWithOnConflict(
                     TABLE_PROJECTS, null, values, SQLiteDatabase.CONFLICT_REPLACE
                 )
+                check(rowId != -1L) { "Could not restore campaign project: ${project.id}" }
             }
             db.setTransactionSuccessful()
         } finally {
