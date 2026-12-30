@@ -17,14 +17,14 @@ def dump():
     return ET.fromstring(raw[start:])
 
 def normalize(value):
-    return re.sub(r"\\s+", "", value.replace("\u200c", "").replace("\u200f", "").replace("\u200e", ""))
+    return re.sub(r"\s+", "", value.replace("\u200c", "").replace("\u200f", "").replace("\u200e", ""))
 
 def labels():
     return [normalize(n.attrib.get("text", "") + " " + n.attrib.get("content-desc", ""))
             for n in dump().iter()]
 
 def bounds(node):
-    nums = [int(x) for x in re.findall(r"-?\\d+", node.attrib.get("bounds", ""))]
+    nums = [int(x) for x in re.findall(r"-?\d+", node.attrib.get("bounds", ""))]
     return nums if len(nums) == 4 else None
 
 def tap_text(target, attempts=8):
@@ -71,12 +71,15 @@ def shot(name):
     adb("pull", "/sdcard/" + name + ".png", OUT + "/" + name + ".png")
 
 def diagnostics(name):
-    try: shot(name + "-screen")
-    except Exception as e: print("Screenshot diagnostic failed:", e)
+    try:
+        shot(name + "-screen")
+    except Exception as e:
+        print("Screenshot diagnostic failed:", e)
     try:
         root = dump()
         ET.ElementTree(root).write(OUT + "/" + name + "-ui.xml", encoding="utf-8")
-    except Exception as e: print("Hierarchy diagnostic failed:", e)
+    except Exception as e:
+        print("Hierarchy diagnostic failed:", e)
     with open(OUT + "/" + name + "-logcat.txt", "w", encoding="utf-8") as f:
         f.write(adb("logcat", "-d", "-v", "time"))
 
@@ -103,14 +106,12 @@ if not home_marker:
     diagnostics("home-render-failed")
     raise RuntimeError("Home screen did not expose any known home marker after 30 seconds.")
 shot("home")
-passed = []
 for card, heading, evidence in modules:
     tap_text(card)
     if not wait_any([heading], 12):
         diagnostics(evidence + "-failed")
         raise RuntimeError("Module did not open or expected heading missing: " + card + " -> " + heading)
     shot(evidence)
-    passed.append(card)
     back_home()
 
 tap_text("موتور تولید قلاب")
@@ -121,7 +122,6 @@ if not wait_any(["برای تولید دقیق"], 8):
 shot("hook-generator-validation")
 back_home()
 
-# Theme toggle is tested using its visible state marker.
 for _ in range(4):
     adb("shell", "input", "swipe", "850", "500", "850", "2100", "350")
     time.sleep(.25)
@@ -133,12 +133,12 @@ if not has_text("☾"):
 shot("home-theme-toggled")
 
 with open(OUT + "/summary.md", "w", encoding="utf-8") as f:
-    f.write("# ARVAN HOOK ENGINE — Android deep UI test\\n\\n")
-    f.write("- APK install and launch: passed\\n")
-    f.write("- Home screen rendering: passed (marker: " + home_marker + ")\\n")
-    f.write("- Open/back navigation: passed for all 8 modules\\n")
-    f.write("- Hook generator required-field validation: passed\\n")
-    f.write("- Theme toggle: passed\\n")
-    f.write("- Evidence screenshots and UI hierarchy: captured\\n")
-    f.write("\\nThis test covers navigation and one validation path. It does not claim exhaustive verification of every form, generated result, or content item.\\n")
+    f.write("# ARVAN HOOK ENGINE — Android deep UI test\n\n")
+    f.write("- APK install and launch: passed\n")
+    f.write("- Home screen rendering: passed (marker: " + home_marker + ")\n")
+    f.write("- Open/back navigation: passed for all 8 modules\n")
+    f.write("- Hook generator required-field validation: passed\n")
+    f.write("- Theme toggle: passed\n")
+    f.write("- Evidence screenshots and UI hierarchy: captured\n")
+    f.write("\nThis test covers navigation and one validation path. It does not claim exhaustive verification of every form, generated result, or content item.\n")
 print(open(OUT + "/summary.md", encoding="utf-8").read())
