@@ -35,7 +35,7 @@ fun SavedCampaignProjectPicker(
             open = projects.isNotEmpty()
         }
     ) {
-        Text(if (projects.isEmpty()) "پروژه‌ای ذخیره نشده" else "بارگذاری پروژه ذخیره‌شده (\${projects.size})", color = ink)
+        Text(if (projects.isEmpty()) "پروژه‌ای ذخیره نشده" else "بارگذاری پروژه ذخیره‌شده (${projects.size})", color = ink)
     }
 
     if (open) {
