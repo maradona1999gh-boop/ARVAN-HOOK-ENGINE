@@ -187,7 +187,7 @@ private fun HomePage(panel: Color, ink: Color, muted: Color, done: Int, go: (Str
     Spacer(Modifier.width(7.dp))
     Text("ENGINE READY  •  OFFLINE",color=Cyan,fontSize=9.sp,fontWeight=FontWeight.Bold,letterSpacing=1.sp)
     Spacer(Modifier.weight(1f))
-    Text("V 3.1  /  ARVAN",color=Color(0xFFCFB9FF),fontSize=8.sp,fontWeight=FontWeight.Bold)
+    Text("V 3.2  /  ARVAN",color=Color(0xFFCFB9FF),fontSize=8.sp,fontWeight=FontWeight.Bold)
    }
   }
  }
