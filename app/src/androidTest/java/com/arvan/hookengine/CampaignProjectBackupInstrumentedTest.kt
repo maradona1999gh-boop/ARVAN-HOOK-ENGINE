@@ -93,8 +93,15 @@ class CampaignProjectBackupInstrumentedTest {
     fun rejectsUnknownProjectSchemaWithoutChangingExistingProjects() {
         repository.save(project("safe-schema", "پروژه امن"))
         val before = repository.getAll()
-        val invalid = repository.exportBackupJson()
-            .replace("\\"schemaVersion\\": 1", "\\"schemaVersion\\": 99")
+        val backup = repository.exportBackupJson()
+        val schemaMarker = "\\"schemaVersion\\": 1"
+        val projectSchemaIndex = backup.lastIndexOf(schemaMarker)
+        assertTrue("Expected a project-level schema version", projectSchemaIndex > backup.indexOf(schemaMarker))
+        val invalid = backup.replaceRange(
+            projectSchemaIndex,
+            projectSchemaIndex + schemaMarker.length,
+            "\\"schemaVersion\\": 99"
+        )
         assertThrows(IllegalArgumentException::class.java) {
             repository.restoreBackupJson(invalid)
         }
