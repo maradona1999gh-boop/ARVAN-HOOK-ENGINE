@@ -6,6 +6,9 @@ on:
     branches:
       - main
       - "qa/**"
+  pull_request:
+    branches:
+      - main
 
 permissions:
   contents: read
