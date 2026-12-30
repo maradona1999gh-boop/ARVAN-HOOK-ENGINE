@@ -1,82 +1,66 @@
 # ARVAN HOOK ENGINE — Offline Premium Product Audit
 
-Audit baseline: `main` at `ff2190c7a3ff84337093382f415daf0701eaa44e` (2026-12-30)
+Audit baseline: main at `c81bf8da88a5212f7e7d1306efcf0768f3651145` (2026-12-30)
+Working development branch: `feature/offline-campaign-backup`
 
 ## Product decisions
 
-- Android-first application.
+- Android-first Kotlin / Jetpack Compose application.
 - Core product must work fully offline.
 - No required API key, paid inference endpoint, cloud server, or always-on computer.
-- Scope includes every existing module and shared infrastructure.
 - Retired modules remain retired: Story Studio, hook notes, and hook history.
 
 ## Current repository inventory
 
-The current app is a Kotlin / Jetpack Compose Android application (applicationId `com.arvan.hookengine`, minSdk 24, targetSdk 35, versionName 3.1).
+- Application ID: `com.arvan.hookengine`
+- minSdk: 24; targetSdk: 35; compileSdk: 35
+- Version on main baseline: 3.2 (versionCode 6)
+- User-facing modules: hook generator, academy, formula bank, campaign workshop, scenario studio, scenario pattern bank, anti-cliché creative lab, campaign idea lab.
+- Main navigation and several Compose screens remain concentrated in `MainActivity.kt`; gradual modularization is still needed.
+- Shared campaign models and local SQLite persistence are present.
+- Seven bundled Persian font files and license notices are present.
 
-Current user-facing modules found in `MainActivity.kt`:
-1. Hook generator
-2. Academy
-3. Formula bank
-4. Campaign workshop
-5. Scenario studio
-6. Scenario pattern bank
-7. Anti-cliché creative lab
-8. Campaign idea lab
+## Confirmed foundation
 
-Source files currently present:
-- `MainActivity.kt` — 629 lines; contains app navigation, theme, home UI, hook generation/scoring, academy/formula UI, and campaign workshop logic.
-- `AdvancedAcademy.kt` — 29-lesson content extension.
-- `AdvancedFormulas.kt` — formula content extension.
-- `CampaignIdeaLab.kt` — campaign idea lab UI and rule-based prompts.
-- `CreativeLab.kt` — anti-cliché learning and rule-based ideation UI.
-- `ScenarioStudio.kt` — scenario studio and scenario pattern bank.
-- Seven bundled Persian font files and their license notices are present.
+### Domain and engines
 
-## Confirmed technical findings
+- Typed models: `CampaignProject`, `ProductBrief`, `AvatarProfile`, `CampaignEvidence`, `CampaignDayPlan`, and campaign enums.
+- Extracted pure Kotlin cores exist for hook generation, campaign idea generation, campaign strategy, scenario generation, and hook quality/cliché analysis.
+- The current engines are deterministic and rule-based. Their scores are internal heuristics, not predictions of sales, conversion, or engagement.
+- Campaign idea generation does not replace customer interviews, market research, or competitor research.
 
-### Architecture and maintainability
-- Core business logic and presentation are substantially coupled in a large Compose activity file.
-- The current implementation has no clearly separated domain/use-case/repository layers.
-- The inspected repository tree contains no `app/src/test` or `app/src/androidTest` suite and no Gradle wrapper scripts.
-- Module-local UI state is used for several tools; a shared campaign/project model and consistent persistence layer are not yet evident.
-- Existing app preferences persist theme and academy completion. The retired hook-history preference is explicitly cleared.
+### Local persistence
 
-### Engine maturity
-- Hook generation, scoring, and similarity calculations currently live in the activity source file.
-- Several outputs are generated through predefined rules and patterns. The creative lab's angle list is fixed rather than a generative language model.
-- The campaign idea lab explicitly describes itself as offline and rule-based and does not claim live market or competitor research.
-- These constraints are compatible with the offline decision, but the engines need richer structured knowledge, deterministic scoring, diversity controls, and automated quality tests.
+- `CampaignProjectRepository` stores versioned JSON project payloads in SQLite.
+- Save, get, list, and delete operations exist.
+- The repository includes instrumentation coverage for persistence operations.
+- A separate development branch adds versioned JSON backup export and atomic restore. The restore validates the full payload before writing, merges by project ID by default, and has an explicit replace-all mode.
+- Android document-picker integration is being added in the same branch. Until CI passes and the PR is merged, this must be treated as pending work, not a released feature.
 
-### QA status
-- The latest main-branch CI run (run 52616647568) completed successfully.
-- The previous deep UI run (run 52616247151) failed after APK installation and launch. The failure was in the test assertion: it could not find the expected home-screen text `مرکز فرماندهی` within the test timeout. The available artifact contained only the package-install record. This is not evidence that all modules passed, nor is it by itself proof of an app crash.
-- Existing deep test currently covers navigation to eight modules, one incomplete-input validation path, and theme toggle only. It does not exercise complete generation flows, persistence, edge cases, or output quality.
-- Therefore the current app is not yet fully verified.
+### Education and formula content
 
-## Target offline architecture
+- Advanced lesson and formula catalogs are present alongside legacy content.
+- Content coverage includes audience research, awareness levels, hook structures, pain/desire, story hooks, angle variation, natural language, anti-cliché practice, campaign sequencing, ethical persuasion, offer design, objections, CTA, and KPI.
+- The next audit should verify that every lesson/formula is reachable, searchable where applicable, and has adequate exercise/feedback behavior.
 
-Refactor incrementally; preserve working behavior while moving responsibilities into testable layers:
+## QA status
 
-- `core/model`: typed campaign, avatar, product, evidence, hook, scenario, and evaluation models.
-- `core/engine`: pure Kotlin hook, angle, anti-cliché, campaign, scenario, offer, and quality engines.
-- `core/rules`: versioned Persian language/rule dictionaries, cliché patterns, claim-risk rules, and campaign-stage constraints.
-- `data/local`: local database/repositories, project persistence, migration/versioning, and export/import.
-- `feature/*`: isolated Compose screens and view models for each module.
-- `designsystem`: typography, spacing, color tokens, components, accessibility, and responsive layouts.
-- `test`: unit, property, regression, integration, and Android UI tests.
+- Main build workflow run `52794145295` completed successfully for commit `c81bf8d`.
+- Main Android emulator smoke workflow run `52794145291` failed in the UI test path after APK build/install. The available prior diagnostics indicated a transient Pixel Launcher ANR system dialog covering the app; instrumentation persistence tests had passed. This is not sufficient evidence to mark full UI QA successful.
+- PR #10 adds resilience to the emulator test harness by dismissing the transient system ANR dialog and removing duplicate deep-test invocation. Its emulator workflow is still pending final conclusion.
+- PR #11 adds offline backup/restore and document-picker integration. Build/unit and Android instrumentation workflows must pass before merge.
+- No claim is made that every module has passed end-to-end testing.
 
-No online service is required by this architecture. Any future online enhancement is out of scope unless the product owner changes the offline decision.
+## Remaining engineering priorities
 
-## Development gates
-
-1. **Foundation:** create typed domain models, local persistence contract, dependency boundaries, and a reliable test/build pipeline.
-2. **Hook engine:** extract current logic; implement input validation, candidate generation, semantic angle diversity heuristics, cliché detection, claim safety, explainable scoring, and regression fixtures.
-3. **Campaign intelligence:** introduce reusable product/avatar/project context and connect all modules to the same project.
-4. **Scenario engine:** build day-by-day state progression, warm-up restrictions, evidence-aware trust, offer/value stack, scarcity validation, CTA-stage rules, and continuity checks.
-5. **Creative and education:** upgrade exercises, critique feedback, formula bank, lesson progress, and structured evaluation.
-6. **Design system:** rebuild screens consistently with Persian typography, accessibility, responsive layouts, and polished motion.
-7. **Verification:** test all actions, empty/invalid/large inputs, persistence, navigation, offline operation, engine regressions, and supported Android screen sizes.
+1. Complete PR #10 emulator validation; inspect screenshots and logs before merge.
+2. Complete PR #11 build and instrumentation validation; fix failures before merge.
+3. Add end-to-end UI tests for each module's successful generation path, not only navigation and empty-input validation.
+4. Verify project context is consistently consumed by hook, campaign, scenario, and creative modules.
+5. Add backup edge-case tests: oversized input, malformed nested arrays, duplicate IDs, empty project arrays, and schema migration policy.
+6. Audit lesson/formula navigation, progress persistence, Persian RTL layout, font rendering, accessibility, and small-screen behavior.
+7. Refactor large Compose screens into feature modules and move UI state into testable ViewModels where appropriate.
+8. Verify offline operation with network disabled and test app process death/restart.
 
 ## Release acceptance criteria
 
@@ -87,7 +71,7 @@ A release is not called premium-complete until:
 - The app works with network disabled.
 - UI tests cover successful and failure paths for every module.
 - No fatal exceptions, ANRs, broken navigation, or unhandled empty states remain in the test matrix.
-- A release APK is reproducibly built and its artifact/version/hash are recorded.
+- A reproducible release APK is built and its artifact, version, and hash are recorded.
 
 ## Explicit non-claims
 
