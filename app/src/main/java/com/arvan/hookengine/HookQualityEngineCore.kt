@@ -59,7 +59,7 @@ object HookQualityEngineCore {
                 if (normalize(phrase) in text) add(phrase)
             }
             structuralCliches.forEachIndexed { index, pattern ->
-                if (pattern.containsMatchIn(text) && index !in 0 until phraseCliches.size) {
+                if (pattern.containsMatchIn(text)) {
                     add("الگوی وعده/کنجکاوی کلی")
                 }
             }
