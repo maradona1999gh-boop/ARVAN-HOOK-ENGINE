@@ -72,4 +72,65 @@ class HookEngineCoreTest {
         assertEquals(clean, padded)
     }
 
+    @Test
+    fun awarenessStageChangesTheOpeningAngles() {
+        val unaware = HookEngineCore.generateHooks(
+            product, audience, pain, desire, 5, AwarenessLevel.UNAWARE
+        )
+        val productAware = HookEngineCore.generateHooks(
+            product, audience, pain, desire, 5, AwarenessLevel.PRODUCT_AWARE,
+            objection = "نمی‌دانم برای من مناسب است یا نه"
+        )
+        assertNotEquals(unaware.take(3).map { it.text }, productAware.take(3).map { it.text })
+        assertTrue(productAware.first().text.contains("نمی‌دانم برای من مناسب است یا نه"))
+        assertTrue(unaware.first().angle.contains("نشانه"))
+    }
+
+    @Test
+    fun projectAndAvatarOverloadUsesAvatarContextAndAwareness() {
+        val avatar = AvatarProfile(
+            id = "shop-owner",
+            label = audience,
+            context = "بعد از انتشار استوری و هنگام پاسخ به دایرکت",
+            pains = listOf(pain),
+            desires = listOf(desire),
+            objections = listOf("وقت اجرای روش جدید را ندارم"),
+            awarenessLevel = AwarenessLevel.PRODUCT_AWARE
+        )
+        val project = CampaignProject(
+            id = "hook-test",
+            name = "پروژه آزمایشی",
+            product = ProductBrief(
+                name = product,
+                description = "آموزش فروش با استوری",
+                features = listOf("تمرین عملی"),
+                benefits = listOf(desire)
+            ),
+            avatars = listOf(avatar),
+            goal = CampaignGoal.SALES,
+            durationDays = 7
+        )
+        val result = HookEngineCore.generateHooks(project, avatar, 10)
+        assertEquals(10, result.size)
+        assertTrue(result.first().text.contains(avatar.objections.first()))
+        assertTrue(result.first().text.contains(avatar.label))
+    }
+
+    @Test
+    fun rejectsAvatarNotBelongingToProject() {
+        val projectAvatar = AvatarProfile(
+            id = "known", label = audience, context = "context",
+            pains = listOf(pain), desires = listOf(desire)
+        )
+        val foreignAvatar = projectAvatar.copy(id = "foreign")
+        val project = CampaignProject(
+            id = "hook-test", name = "پروژه آزمایشی",
+            product = ProductBrief(product, "توضیح", emptyList(), emptyList()),
+            avatars = listOf(projectAvatar), goal = CampaignGoal.SALES, durationDays = 7
+        )
+        assertThrows(IllegalArgumentException::class.java) {
+            HookEngineCore.generateHooks(project, foreignAvatar, 5)
+        }
+    }
+
 }
