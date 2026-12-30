@@ -30,7 +30,7 @@ object HookEngineCore {
   val cleanPain=pain.trim()
   val outcome=desire.trim().ifBlank{"نتیجه‌ای که دنبالش هستی"}
   val cleanObjection=objection.trim().ifBlank{"ابهام اصلی پیش از تصمیم"}
-  val cleanContext=audienceContext.trim()
+  val cleanContext=audienceContext.trim().ifBlank{"شرایط روزمره"}
   val awarenessTemplates = when (awarenessLevel) {
    AwarenessLevel.UNAWARE -> listOf(
     "نشانه پیش از آگاهی" to "برای $cleanAudience در $cleanContext، کدام اتفاق کوچک نشان می‌دهد روش فعلی دیگر به‌خوبی جواب نمی‌دهد؟",
