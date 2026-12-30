@@ -51,7 +51,7 @@ object HookEngineCore {
    val maxSimilarity=chosen.maxOfOrNull{similarity(normalize(it.text),norm)}?:0f
    val repeated=maxSimilarity>.76f
    if(!repeated) {
-    val quality=scoreHook(text,audience,pain)
+    val quality=scoreHook(text,cleanAudience,cleanPain)
     val originality=(100-(maxSimilarity*100).roundToInt()).coerceIn(35,100)
     chosen.add(HookResult(text,pair.first,quality,originality))
    }
@@ -60,7 +60,7 @@ object HookEngineCore {
   if(chosen.size<count) templates.forEach { pair ->
    if(chosen.size<count) {
     val text=pair.second.replace("شاید","در تجربه واقعی، ممکنه")
-    if(chosen.none{similarity(normalize(it.text),normalize(text))>.72f}) chosen.add(HookResult(text,pair.first,scoreHook(text,audience,pain),70))
+    if(chosen.none{similarity(normalize(it.text),normalize(text))>.72f}) chosen.add(HookResult(text,pair.first,scoreHook(text,cleanAudience,cleanPain),70))
    }
   }
   var extra = 0
@@ -77,7 +77,7 @@ object HookEngineCore {
   while (chosen.size < count && extra < extraPatterns.size) {
    val text = extraPatterns[extra]
    if (chosen.none { normalize(it.text) == normalize(text) }) {
-    chosen.add(HookResult(text, "زاویه تکمیلی", scoreHook(text, audience, pain), 75))
+    chosen.add(HookResult(text, "زاویه تکمیلی", scoreHook(text, cleanAudience, cleanPain), 75))
    }
    extra++
   }
