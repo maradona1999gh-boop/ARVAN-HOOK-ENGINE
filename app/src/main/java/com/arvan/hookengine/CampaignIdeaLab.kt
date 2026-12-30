@@ -71,7 +71,8 @@ fun CampaignIdeaLabPage(panel:Color,ink:Color,muted:Color,back:()->Unit){
    Spacer(Modifier.height(12.dp))
    Text("پروژه‌های ذخیره‌شده روی دستگاه",color=ink,fontSize=15.sp,fontWeight=FontWeight.Bold)
    savedProjects.forEach{saved->
-    IdeaCard(saved.name,"محصول: "+saved.product.name+"\nآواتارها: "+saved.avatars.joinToString("، "){it.label}+"\nهدف: "+saved.goal.name,panel,ink)
+    val savedGoalLabel=when(saved.goal){CampaignGoal.AUDIENCE_GROWTH->"جذب مخاطب";CampaignGoal.EDUCATION->"معرفی محصول";CampaignGoal.LEAD_GENERATION->"اعتمادسازی";CampaignGoal.REGISTRATION->"ثبت‌نام";CampaignGoal.SALES->"فروش";CampaignGoal.RETENTION->"حفظ مشتری"}
+    IdeaCard(saved.name,"محصول: "+saved.product.name+"\nآواتارها: "+saved.avatars.joinToString("، "){it.label}+"\nهدف: "+savedGoalLabel,panel,ink)
     Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
      OutlinedButton(onClick={
       product=saved.product.name
