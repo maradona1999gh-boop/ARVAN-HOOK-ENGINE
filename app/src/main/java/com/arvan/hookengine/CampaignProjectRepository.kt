@@ -127,7 +127,7 @@ class CampaignProjectRepository(context: Context) :
                 pains = readStrings(item.getJSONArray("pains")),
                 desires = readStrings(item.getJSONArray("desires")),
                 objections = readStrings(item.getJSONArray("objections")),
-                awarenessLevel = enumValue(item.optString("awarenessLevel"), AwarenessLevel.PROBLEM_AWARE)
+                awarenessLevel = enumValue(item.optString("awarenessLevel"))
             )
         }
         val evidence = (0 until evidenceJson.length()).map { index ->
@@ -135,7 +135,7 @@ class CampaignProjectRepository(context: Context) :
             CampaignEvidence(
                 title = item.getString("title"),
                 description = item.getString("description"),
-                evidenceType = enumValue(item.optString("evidenceType"), EvidenceType.OTHER),
+                evidenceType = enumValue(item.optString("evidenceType")),
                 isVerified = item.optBoolean("isVerified", false)
             )
         }
@@ -152,7 +152,7 @@ class CampaignProjectRepository(context: Context) :
                 differentiators = readStrings(productJson.getJSONArray("differentiators"))
             ),
             avatars = avatars,
-            goal = enumValue(json.getString("goal"), CampaignGoal.SALES),
+            goal = enumValue(json.getString("goal")),
             durationDays = json.getInt("durationDays"),
             evidence = evidence,
             constraints = readStrings(json.getJSONArray("constraints"))
@@ -164,7 +164,7 @@ class CampaignProjectRepository(context: Context) :
     private fun readStrings(values: JSONArray) =
         (0 until values.length()).map { values.getString(it) }
 
-    private inline fun <reified T : Enum<T>> enumValue(value: String, fallback: T): T =
+    private inline fun <reified T : Enum<T>> enumValue(value: String): T =
         enumValues<T>().firstOrNull { it.name == value }
             ?: throw IllegalArgumentException("Unsupported ${T::class.java.simpleName} value: $value")
 
