@@ -8,7 +8,7 @@ data class HookResult(val text: String, val angle: String, val score: Int, val o
  * Scores are editorial heuristics, not predictions of attention, conversion, or sales.
  */
 object HookEngineCore {
- private fun generateHooks(product:String,audience:String,pain:String,desire:String,count:Int):List<HookResult> {
+ fun generateHooks(product:String,audience:String,pain:String,desire:String,count:Int):List<HookResult> {
   val outcome=desire.ifBlank{"نتیجه‌ای که دنبالش هستی"}
   val templates=listOf(
    "درد ملموس" to "وقتی $audience برای $product وقت می‌گذاره اما هنوز با «$pain» درگیره، دقیقاً کجای مسیر گیر کرده؟",
