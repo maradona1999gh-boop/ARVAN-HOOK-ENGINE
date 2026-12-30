@@ -19,6 +19,8 @@ import androidx.compose.ui.unit.sp
 @Composable
 fun CampaignIdeaLabPage(panel:Color,ink:Color,muted:Color,back:()->Unit){
  val ctx=LocalContext.current
+ val projectRepository=remember(ctx){CampaignProjectRepository(ctx)}
+ var savedProjects by remember{mutableStateOf(projectRepository.getAll())}
  var product by remember{mutableStateOf("")};var category by remember{mutableStateOf("")};var audience by remember{mutableStateOf("")};var pain by remember{mutableStateOf("")};var desire by remember{mutableStateOf("")};var features by remember{mutableStateOf("")};var proof by remember{mutableStateOf("")};var offer by remember{mutableStateOf("")};var goal by remember{mutableStateOf("فروش")};var ready by remember{mutableStateOf(false)}
  Column(Modifier.fillMaxWidth()){
   PageHeader("اتاق فرمان ایده‌پردازی کمپین","ARVAN CAMPAIGN IDEA LAB",back,ink)
@@ -32,12 +34,72 @@ fun CampaignIdeaLabPage(panel:Color,ink:Color,muted:Color,back:()->Unit){
    val d=desire.ifBlank{"نتیجه‌ای که مخاطب واقعاً می‌خواهد"}
    IdeaCard("خلاصه محصول","محصول: "+product+"\nدسته و جایگاه: "+category+"\nمخاطب: "+audience+"\nهدف: "+goal+"\nویژگی‌ها: "+features+"\nشواهد: "+proof+"\nپیشنهاد: "+offer,panel,ink)
    IdeaCard("فرضیه اولیه","درد: "+p+"\nخواسته: "+d+"\nاین‌ها فرضیه‌های ورودی‌اند، نه یافته قطعی بازار. با گفت‌وگو، دایرکت‌ها و داده مشتری اعتبارسنجی کن.",panel,ink)
-   val lenses=listOf("درد روزمره" to "کدام لحظه تکراری بیشترین اصطکاک را ایجاد می‌کند؟","هزینه پنهان" to "این مشکل چه زمان، پول، انرژی یا فرصتی را می‌گیرد؟","لذت و هویت" to "مخاطب بعد از حل مسئله چه تجربه‌ای می‌خواهد؟","باور شکنی" to "کدام باور رایج درباره این دسته محصول ناقص است؟","لحظه انتخاب" to "مشتری بین چه گزینه‌هایی و با چه تردیدی تصمیم می‌گیرد؟","داستان بنیان‌گذار" to "چرا محصول ساخته شد و چه مسئله‌ای را حل می‌کند؟","اثبات و شفافیت" to "چه چیزی را می‌توان نشان داد، نه فقط ادعا کرد؟","ضدانتخاب" to "چه کسی یا چه شرایطی برای این محصول مناسب نیست؟","مناسبت و موقعیت" to "چه زمانی نیاز به محصول فعال می‌شود؟","جایگزین‌ها" to "مخاطب امروز به‌جای محصول از چه چیزی استفاده می‌کند؟","ارزش افزوده" to "چه مکملی تجربه استفاده را کامل می‌کند؟","جامعه و تعلق" to "مخاطب می‌خواهد عضو چه گروهی باشد؟")
-   lenses.forEachIndexed{i,l->IdeaCard((i+1).toString()+". "+l.first,l.second+"\n\nکانسپت اولیه: "+audience+" از زاویه «"+l.first+"» به "+product+" نگاه می‌کند؛ بررسی کن چه نمونه واقعی این زاویه را ثابت می‌کند.",panel,ink)}
+   val lenses=CampaignIdeaEngineCore.generateAngles(product,audience,p,d)
+   lenses.forEachIndexed{i,l->IdeaCard((i+1).toString()+". "+l.title,l.diagnosticQuestion+"\n\nکانسپت اولیه: "+audience+" از زاویه «"+l.title+"» به "+product+" نگاه می‌کند؛ بررسی کن چه نمونه واقعی این زاویه را ثابت می‌کند.",panel,ink)}
    IdeaCard("سه مسیر ایده مرکزی","۱) مسئله: «قبل از جست‌وجوی راه‌حل، لحظه‌ای را پیدا کن که "+p+" شروع می‌شود.»\n\n۲) نتیجه: «"+product+" را از زاویه تغییری معرفی کن که در تجربه روزمره "+audience+" ایجاد می‌کند.»\n\n۳) باورشکنی: «شاید معیار رایج انتخاب این محصول تمام ماجرا نباشد؛ معیار درست را آموزش بده.»",panel,ink)
    IdeaCard("نقشه تبدیل ایده به کمپین","وارم‌آپ: مسئله و موقعیت را بدون فروش مستقیم نشان بده.\nاستراتژی: باور، مانع، علت ریشه‌ای، مقایسه و نتیجه مطلوب را توسعه بده.\nاعتماد: دمو و نمونه واقعی.\nپیش‌فروش: پیشنهاد، قیمت، تحویل و پشتیبانی.\nفروش: ایده مرکزی + پیشنهاد + CTA واحد.\nپس از فروش: راهنمای شروع و تجربه مشتری.",panel,ink)
    IdeaCard("امتیازدهی ایده منتخب","به هر ایده از ۱ تا ۵ امتیاز بده: تازگی، تناسب با آواتار، قدرت روایت، قابلیت اثبات، تمایز و امکان اجرا. ایده‌ای را انتخاب کن که در مجموع قوی است؛ نه صرفاً عجیب‌ترین ایده.",panel,ink)
-   Button(onClick={val all="ARVAN CAMPAIGN IDEA LAB\nمحصول: "+product+"\nمخاطب: "+audience+"\nهدف: "+goal+"\n"+lenses.joinToString("\n"){it.first+": "+it.second};val cm=ctx.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as ClipboardManager;cm.setPrimaryClip(ClipData.newPlainText("ARVAN Campaign Ideas",all));Toast.makeText(ctx,"نقشه ایده‌ها کپی شد",Toast.LENGTH_SHORT).show()},modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF29BFCB))){Text("کپی نقشه ایده‌پردازی",color=Color(0xFF071525),fontWeight=FontWeight.Bold)}
+   Button(onClick={
+    val avatarLabels=audience.split(Regex("[,،\n]")).map{it.trim()}.filter{it.isNotBlank()}.ifEmpty{listOf(audience.trim())}
+    val featuresList=features.split(Regex("[,،\n]")).map{it.trim()}.filter{it.isNotBlank()}
+    val evidenceItems=if(proof.isBlank()) emptyList() else listOf(CampaignEvidence("شواهد واردشده",proof.trim(),EvidenceType.OTHER,false))
+    val goalValue=when(goal){
+     "جذب مخاطب"->CampaignGoal.AUDIENCE_GROWTH
+     "معرفی محصول"->CampaignGoal.EDUCATION
+     "اعتمادسازی"->CampaignGoal.LEAD_GENERATION
+     "ثبت‌نام"->CampaignGoal.REGISTRATION
+     else->CampaignGoal.SALES
+    }
+    val project=CampaignProject(
+     id=java.util.UUID.randomUUID().toString(),
+     name=product.trim()+" | "+goal,
+     product=ProductBrief(product.trim(),category.trim(),featuresList,if(desire.isBlank()) emptyList() else listOf(desire.trim()),offer.trim(),category.trim()),
+     avatars=avatarLabels.mapIndexed{index,label->AvatarProfile("avatar-$index",label,"",if(pain.isBlank()) emptyList() else listOf(pain.trim()),if(desire.isBlank()) emptyList() else listOf(desire.trim()))},
+     goal=goalValue,
+     durationDays=7,
+     evidence=evidenceItems
+    )
+    projectRepository.save(project)
+    savedProjects=projectRepository.getAll()
+    Toast.makeText(ctx,"پروژه به‌صورت آفلاین ذخیره شد",Toast.LENGTH_SHORT).show()
+   },modifier=Modifier.fillMaxWidth().padding(vertical=5.dp),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF3454A4))){
+    Text("ذخیره پروژه به‌صورت آفلاین • ${savedProjects.size} پروژه",color=Color.White,fontWeight=FontWeight.Bold)
+   }
+   Button(onClick={val all="ARVAN CAMPAIGN IDEA LAB\nمحصول: "+product+"\nمخاطب: "+audience+"\nهدف: "+goal+"\n"+lenses.joinToString("\n"){it.title+": "+it.diagnosticQuestion};val cm=ctx.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as ClipboardManager;cm.setPrimaryClip(ClipData.newPlainText("ARVAN Campaign Ideas",all));Toast.makeText(ctx,"نقشه ایده‌ها کپی شد",Toast.LENGTH_SHORT).show()},modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF29BFCB))){Text("کپی نقشه ایده‌پردازی",color=Color(0xFF071525),fontWeight=FontWeight.Bold)}
+  }
+  if(savedProjects.isNotEmpty()){
+   Spacer(Modifier.height(12.dp))
+   Text("پروژه‌های ذخیره‌شده روی دستگاه",color=ink,fontSize=15.sp,fontWeight=FontWeight.Bold)
+   savedProjects.forEach{saved->
+    val savedGoalLabel=when(saved.goal){CampaignGoal.AUDIENCE_GROWTH->"جذب مخاطب";CampaignGoal.EDUCATION->"معرفی محصول";CampaignGoal.LEAD_GENERATION->"اعتمادسازی";CampaignGoal.REGISTRATION->"ثبت‌نام";CampaignGoal.SALES->"فروش";CampaignGoal.RETENTION->"حفظ مشتری"}
+    IdeaCard(saved.name,"محصول: "+saved.product.name+"\nآواتارها: "+saved.avatars.joinToString("، "){it.label}+"\nهدف: "+savedGoalLabel,panel,ink)
+    Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
+     OutlinedButton(onClick={
+      product=saved.product.name
+      category=saved.product.positioning
+      audience=saved.avatars.joinToString("، "){it.label}
+      pain=saved.avatars.flatMap{it.pains}.distinct().joinToString("، ")
+      desire=saved.avatars.flatMap{it.desires}.distinct().joinToString("، ")
+      features=saved.product.features.joinToString("\n")
+      proof=saved.evidence.joinToString("\n"){it.description}
+      offer=saved.product.priceDescription
+      goal=when(saved.goal){
+       CampaignGoal.AUDIENCE_GROWTH->"جذب مخاطب"
+       CampaignGoal.EDUCATION->"معرفی محصول"
+       CampaignGoal.LEAD_GENERATION->"اعتمادسازی"
+       CampaignGoal.REGISTRATION->"ثبت‌نام"
+       else->"فروش"
+      }
+      ready=true
+      Toast.makeText(ctx,"اطلاعات پروژه بارگذاری شد",Toast.LENGTH_SHORT).show()
+     },modifier=Modifier.weight(1f)){Text("بارگذاری پروژه",color=ink)}
+     OutlinedButton(onClick={
+      projectRepository.delete(saved.id)
+      savedProjects=projectRepository.getAll()
+      Toast.makeText(ctx,"پروژه از دستگاه حذف شد",Toast.LENGTH_SHORT).show()
+     }){Text("حذف",color=Color(0xFFFF7777))}
+    }
+   }
   }
   Text("این موتور چارچوب آفلاین و قاعده‌محور است؛ ادعای تحقیق زنده بازار یا تحلیل رقبا ندارد. ایده‌ها باید با داده مشتری و شواهد واقعی اعتبارسنجی شوند.",color=muted,fontSize=10.sp,lineHeight=17.sp)
  }

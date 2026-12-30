@@ -1,0 +1,103 @@
+package com.arvan.hookengine
+
+import kotlin.math.roundToInt
+
+data class HookResult(val text: String, val angle: String, val score: Int, val originality: Int)
+
+/**
+ * Offline engine foundation — scoring uses Kotlin's standard math utilities.
+ * Deterministic, fully offline hook generation and heuristic evaluation.
+ *
+ * Scores are editorial heuristics, not predictions of attention, conversion, or sales.
+ */
+object HookEngineCore {
+ fun generateHooks(product:String,audience:String,pain:String,desire:String,count:Int):List<HookResult> {
+  require(product.isNotBlank()) { "Product or service must not be blank." }
+  require(audience.isNotBlank()) { "Target audience must not be blank." }
+  require(pain.isNotBlank()) { "Primary pain point must not be blank." }
+  require(count in 1..20) { "Requested hook count must be between 1 and 20." }
+  val cleanProduct=product.trim()
+  val cleanAudience=audience.trim()
+  val cleanPain=pain.trim()
+  val outcome=desire.trim().ifBlank{"نتیجه‌ای که دنبالش هستی"}
+  val templates=listOf(
+   "درد ملموس" to "وقتی $cleanAudience برای $cleanProduct وقت می‌گذاره اما هنوز با «$cleanPain» درگیره، دقیقاً کجای مسیر گیر کرده؟",
+   "کنجکاوی" to "یک جزئیات در استفاده از $cleanProduct هست که می‌تونه تجربه $cleanAudience از «$cleanPain» رو تغییر بده؛ اون جزئیات چیه؟",
+   "تضاد" to "شاید راه‌حل «$cleanPain» برای $cleanAudience، بیشتر کار کردن با $cleanProduct نباشه؛ شاید اول باید یک چیز رو متفاوت ببینه.",
+   "داستان" to "تصور کن $cleanAudience درست وسط انجام کار با $cleanProduct متوجه بشه که «$cleanPain» هنوز حل نشده؛ قدم بعدی چیه؟",
+   "اشتباه رایج" to "یکی از اشتباه‌های رایج $cleanAudience اینه که موقع روبه‌روشدن با «$cleanPain»، قبل از بررسی علت سراغ راه‌حل بعدی می‌ره.",
+   "نشانه پنهان" to "اگر $cleanAudience با وجود استفاده از $cleanProduct هنوز «$cleanPain» رو تجربه می‌کنه، شاید نشانه مهم‌تری رو نادیده گرفته.",
+   "لذت و نتیجه" to "اگر $cleanAudience بتونه با انتخاب درست $cleanProduct از درگیری با «$cleanPain» کم کنه، چه چیزی در روزش تغییر می‌کنه؟",
+   "همزادپنداری" to "احتمالاً برای $cleanAudience آشناست: $cleanProduct رو آماده کرده، اما درست وقتی کار باید جلو بره، «$cleanPain» دوباره خودش رو نشون می‌ده.",
+   "هزینه تعویق" to "نادیده‌گرفتن «$cleanPain» برای $cleanAudience فقط یک دردسر کوچک نیست؛ ممکنه رسیدن به $outcome رو هم عقب بندازه.",
+   "سؤال چالشی" to "اگر $cleanAudience همین امروز بخواد از $cleanProduct نتیجه بهتری بگیره، اول باید «$cleanPain» رو حل کنه یا روش استفاده‌اش رو تغییر بده؟",
+   "آزمایش" to "یک بار به‌جای تکرار روش همیشگی، $cleanProduct رو با تمرکز روی علت «$cleanPain» بررسی کن؛ چه تفاوتی در نتیجه می‌بینی؟",
+   "زاویه غیرمنتظره" to "شاید مسئله $cleanAudience خود $cleanProduct نباشه؛ شاید انتظاریه که بدون توجه به شرایط واقعی ازش داره.",
+   "مکالمه واقعی" to "مشتری می‌گه «$cleanPain»؛ اما سؤال مهم اینه که قبل از این جمله، چه چیزی در تجربه‌اش اتفاق افتاده؟",
+   "لحظه تصمیم" to "درست لحظه‌ای که $cleanAudience باید درباره $cleanProduct تصمیم بگیره، کدوم ابهام باعث می‌شه مکث کنه؟",
+   "جزئیات نادیده" to "یک جزئیات کوچک در استفاده از $cleanProduct هست که ممکنه تجربه $cleanAudience از «$cleanPain» رو تغییر بده؛ کدوم جزئیاته؟",
+   "هزینه فرصت" to "وقتی $cleanAudience برای حل «$cleanPain» تصمیم رو عقب می‌اندازه، چه فرصت مشخصی رو از دست می‌ده؟",
+   "مقایسه معیارمحور" to "برای $cleanAudience، انتخاب $cleanProduct فقط بین ارزون و گرون نیست؛ کدوم معیار واقعاً به حل «$cleanPain» کمک می‌کنه؟",
+   "قبل از خرید" to "قبل از اینکه برای حل «$cleanPain» سراغ $cleanProduct بری، این سه معیار رو بررسی کن تا انتخابت با نیازت هماهنگ باشه.",
+   "مخاطب نامناسب" to "اگر $cleanAudience انتظار داره $cleanProduct بدون شناخت نیاز و شرایط استفاده، مشکل «$cleanPain» رو حل کنه، شاید باید اول معیار انتخاب رو روشن کنه.",
+   "آزمایش رفتاری" to "این بار وقتی با «$cleanPain» روبه‌رو شدی، به‌جای واکنش همیشگی یک تغییر کوچک در روش استفاده از $cleanProduct امتحان کن و نتیجه رو ثبت کن."
+  )
+  val chosen=mutableListOf<HookResult>()
+  for(i in 0 until count*3) {
+   val pair=templates[i%templates.size]
+   val shift=i/templates.size
+   val text=when(shift){0->pair.second;1->pair.second.replace("شاید","ممکنه").replace("اگر","وقتی");else->pair.second.replace("دقیقاً","واقعاً").replace("تصور کن","فرض کن")}
+   val norm=normalize(text)
+   val maxSimilarity=chosen.maxOfOrNull{similarity(normalize(it.text),norm)}?:0f
+   val repeated=maxSimilarity>.76f
+   if(!repeated) {
+    val quality=scoreHook(text,cleanAudience,cleanPain)
+    val originality=(100-(maxSimilarity*100).roundToInt()).coerceIn(35,100)
+    chosen.add(HookResult(text,pair.first,quality,originality))
+   }
+   if(chosen.size>=count) break
+  }
+  if(chosen.size<count) templates.forEach { pair ->
+   if(chosen.size<count) {
+    val text=pair.second.replace("شاید","در تجربه واقعی، ممکنه")
+    if(chosen.none{similarity(normalize(it.text),normalize(text))>.72f}) chosen.add(HookResult(text,pair.first,scoreHook(text,cleanAudience,cleanPain),70))
+   }
+  }
+  var extra = 0
+  val extraPatterns = listOf(
+   "برای $cleanAudience، قبل از انتخاب $cleanProduct یک سؤال مهم وجود داره: علت اصلی «$cleanPain» رو دقیقاً می‌شناسی؟",
+   "یک موقعیت آشنا برای $cleanAudience: «$cleanPain». آیا روشی که برای $cleanProduct انتخاب کردی واقعاً با شرایطت سازگاره؟",
+   "اگر هدف $outcome هست، اول باید بفهمی «$cleanPain» از کجا شروع می‌شه؛ نه اینکه فقط $cleanProduct رو عوض کنی.",
+   "نقطه شروع متفاوت برای $cleanAudience اینه: به‌جای تمرکز روی $cleanProduct، علت «$cleanPain» رو بررسی کن.",
+   "قبل از اینکه $cleanAudience سراغ راه‌حل بعدی بره، بهتره این سؤال رو جواب بده: چه چیزی «$cleanPain» رو تکرار می‌کنه؟",
+   "گاهی چیزی که $cleanAudience از $cleanProduct انتظار داره با نیاز واقعی‌اش فرق داره؛ همین فاصله می‌تونه «$cleanPain» رو ادامه‌دار کنه.",
+   "اگر $cleanAudience فقط یک بخش از مسیر رو تغییر بده، کدوم بخش بیشترین اثر رو روی «$cleanPain» می‌ذاره؟",
+   "برای رسیدن به $outcome، شاید اولین قدم $cleanAudience نه خرید $cleanProduct، بلکه تشخیص دقیق «$cleanPain» باشه."
+  )
+  while (chosen.size < count && extra < extraPatterns.size) {
+   val text = extraPatterns[extra]
+   if (chosen.none { normalize(it.text) == normalize(text) }) {
+    chosen.add(HookResult(text, "زاویه تکمیلی", scoreHook(text, cleanAudience, cleanPain), 75))
+   }
+   extra++
+  }
+  return chosen.take(count)
+ }
+ private fun normalize(value:String)=value.lowercase().replace("ي","ی").replace("ك","ک").replace(Regex("[^آ-یa-z0-9 ]")," ").replace(Regex("\\s+")," ").trim()
+ private fun similarity(a:String,b:String):Float {
+  val x=a.split(" ").filter{it.length>2}.toSet(); val y=b.split(" ").filter{it.length>2}.toSet()
+  if(x.isEmpty()||y.isEmpty()) return 0f
+  return x.intersect(y).size.toFloat()/x.union(y).size.toFloat()
+ }
+ private fun scoreHook(text:String,audience:String,pain:String):Int {
+  var score=38
+  if(text.contains(audience)) score+=14
+  if(text.contains(pain)) score+=15
+  if(text.length in 65..190) score+=10 else if(text.length in 45..230) score+=5
+  if(text.contains("?")||text.contains("؟")) score+=7
+  if(listOf("وقتی","مشتری","سفارش","قبل از","لحظه","سه بار","ساعت").any{text.contains(it)}) score+=9
+  if(listOf("اما","ولی","به‌جای","درست لحظه‌ای").any{text.contains(it)}) score+=6
+  if(listOf("راز مخفی","تضمینی","انفجاری","جادویی","هیچ‌کس نمی‌دونه").any{text.contains(it)}) score-=12
+  return score.coerceIn(30,96)
+ }
+}

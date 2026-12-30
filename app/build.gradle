@@ -13,8 +13,9 @@ android {
         applicationId 'com.arvan.hookengine'
         minSdk 24
         targetSdk 35
-        versionCode 5
-        versionName '3.1'
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+        versionCode 6
+        versionName '3.2'
     }
 
     buildFeatures {
@@ -42,4 +43,8 @@ dependencies {
     implementation 'androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7'
 
     debugImplementation 'androidx.compose.ui:ui-tooling'
+
+    testImplementation 'junit:junit:4.13.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+    androidTestImplementation 'androidx.test:runner:1.6.2'
 }

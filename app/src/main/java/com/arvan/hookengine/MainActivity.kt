@@ -44,7 +44,6 @@ private val LightMuted = Color(0xFF656B83)
 
 data class Lesson(val title: String, val goal: String, val body: String, val example: String, val exercise: String)
 data class Formula(val title: String, val structure: String, val use: String, val example: String)
-private data class HookResult(val text: String, val angle: String, val score: Int, val originality: Int)
 
 val legacyLessons = listOf(
  Lesson("روان‌شناسی توجه و اثرگذاری","چرا مخاطب مکث می‌کند","مخاطب در شروع محتوا دنبال یک دلیل شخصی برای ادامه‌دادن است. شروع مؤثر به مسئله، خواسته یا تجربه‌ای وصل می‌شود که برای او مهم است. توجه با اغراق ساخته نمی‌شود؛ با ارتباط و تازگی ساخته می‌شود.","به‌جای «می‌خوای فروشت رو زیاد کنی؟» بگو: «چرا بعضی مشتری‌ها تا مرحله پرداخت می‌رسن اما ناگهان ناپدید می‌شن؟»","سه موقعیت واقعی بنویس که مخاطب هنگام خرید محصولت در آن مکث می‌کند."),
@@ -188,7 +187,7 @@ private fun HomePage(panel: Color, ink: Color, muted: Color, done: Int, go: (Str
     Spacer(Modifier.width(7.dp))
     Text("ENGINE READY  •  OFFLINE",color=Cyan,fontSize=9.sp,fontWeight=FontWeight.Bold,letterSpacing=1.sp)
     Spacer(Modifier.weight(1f))
-    Text("V 3.1  /  ARVAN",color=Color(0xFFCFB9FF),fontSize=8.sp,fontWeight=FontWeight.Bold)
+    Text("V 3.2  /  ARVAN",color=Color(0xFFCFB9FF),fontSize=8.sp,fontWeight=FontWeight.Bold)
    }
   }
  }
@@ -280,6 +279,14 @@ private fun HookEngine(panel: Color, ink: Color, muted: Color, onBack: () -> Uni
  var message by remember { mutableStateOf("") }
  PageHeader("موتور تولید قلاب","EXPERT HOOK GENERATOR",onBack,ink)
  Text("اطلاعات واقعی محصول و مخاطب را وارد کن تا خروجی‌ها زاویه‌های متفاوت داشته باشند.",color=muted,fontSize=12.sp,lineHeight=21.sp)
+ SavedCampaignProjectPicker(ink,muted){project->
+  product=project.product.name
+  audience=project.avatars.joinToString("، "){it.label}
+  pain=project.avatars.flatMap{it.pains}.distinct().joinToString("، ")
+  desire=project.avatars.flatMap{it.desires}.distinct().joinToString("، ")
+  results=emptyList()
+  message="اطلاعات پروژه بارگذاری شد."
+ }
  Spacer(Modifier.height(13.dp))
  InputField("محصول یا خدمت",product,{product=it},panel,ink)
  InputField("آواتار دقیق مخاطب",audience,{audience=it},panel,ink)
@@ -293,7 +300,7 @@ private fun HookEngine(panel: Color, ink: Color, muted: Color, onBack: () -> Uni
  Spacer(Modifier.height(10.dp))
  Button(onClick={
   if(product.isBlank()||audience.isBlank()||pain.isBlank()) { message="برای تولید دقیق، محصول، مخاطب و درد را کامل کن."; results=emptyList() }
-  else { results=generateHooks(product.trim(),audience.trim(),pain.trim(),desire.trim(),count); message="خروجی‌ها از ۲۰ زاویه تخصصی ساخته شدند. امتیازها معیارهای داخلی و نسبی‌اند." }
+  else { results=HookEngineCore.generateHooks(product.trim(),audience.trim(),pain.trim(),desire.trim(),count); message="خروجی‌ها از ۲۰ زاویه تخصصی ساخته شدند. امتیازها معیارهای داخلی و نسبی‌اند." }
  },modifier=Modifier.fillMaxWidth().height(52.dp),colors=ButtonDefaults.buttonColors(containerColor=Purple),shape=RoundedCornerShape(15.dp)) { Text("✦  تولید $count قلاب تخصصی",color=White,fontWeight=FontWeight.Bold,fontSize=15.sp) }
  if(message.isNotBlank()) { Spacer(Modifier.height(8.dp)); Text(message,color=if(results.isEmpty()) Color(0xFFFF8A8A) else Cyan,fontSize=11.sp) }
  if(results.isNotEmpty()) {
@@ -308,89 +315,6 @@ private fun HookEngine(panel: Color, ink: Color, muted: Color, onBack: () -> Uni
  }
  Spacer(Modifier.height(10.dp))
  Text("محدودیت علمی: موتور قاعده‌محور و آفلاین است. امتیاز تازگی فقط تفاوت خروجی‌ها با یکدیگر را می‌سنجد، نه اصالت در کل اینترنت؛ امتیاز کیفیت نیز پیش‌بینی فروش نیست.",color=muted,fontSize=10.sp,lineHeight=17.sp)
-}
-
-private fun generateHooks(product:String,audience:String,pain:String,desire:String,count:Int):List<HookResult> {
- val outcome=desire.ifBlank{"نتیجه‌ای که دنبالش هستی"}
- val templates=listOf(
-  "درد ملموس" to "وقتی $audience برای $product وقت می‌گذاره اما هنوز با «$pain» درگیره، دقیقاً کجای مسیر گیر کرده؟",
-  "کنجکاوی" to "یک جزئیات در استفاده از $product هست که می‌تونه تجربه $audience از «$pain» رو تغییر بده؛ اون جزئیات چیه؟",
-  "تضاد" to "شاید راه‌حل «$pain» برای $audience، بیشتر کار کردن با $product نباشه؛ شاید اول باید یک چیز رو متفاوت ببینه.",
-  "داستان" to "تصور کن $audience درست وسط انجام کار با $product متوجه بشه که «$pain» هنوز حل نشده؛ قدم بعدی چیه؟",
-  "اشتباه رایج" to "یکی از اشتباه‌های رایج $audience اینه که موقع روبه‌روشدن با «$pain»، قبل از بررسی علت سراغ راه‌حل بعدی می‌ره.",
-  "نشانه پنهان" to "اگر $audience با وجود استفاده از $product هنوز «$pain» رو تجربه می‌کنه، شاید نشانه مهم‌تری رو نادیده گرفته.",
-  "لذت و نتیجه" to "اگر $audience بتونه با انتخاب درست $product از درگیری با «$pain» کم کنه، چه چیزی در روزش تغییر می‌کنه؟",
-  "همزادپنداری" to "احتمالاً برای $audience آشناست: $product رو آماده کرده، اما درست وقتی کار باید جلو بره، «$pain» دوباره خودش رو نشون می‌ده.",
-  "هزینه تعویق" to "نادیده‌گرفتن «$pain» برای $audience فقط یک دردسر کوچک نیست؛ ممکنه رسیدن به $outcome رو هم عقب بندازه.",
-  "سؤال چالشی" to "اگر $audience همین امروز بخواد از $product نتیجه بهتری بگیره، اول باید «$pain» رو حل کنه یا روش استفاده‌اش رو تغییر بده؟",
-  "آزمایش" to "یک بار به‌جای تکرار روش همیشگی، $product رو با تمرکز روی علت «$pain» بررسی کن؛ چه تفاوتی در نتیجه می‌بینی؟",
-  "زاویه غیرمنتظره" to "شاید مسئله $audience خود $product نباشه؛ شاید انتظاریه که بدون توجه به شرایط واقعی ازش داره.",
-  "مکالمه واقعی" to "مشتری می‌گه «$pain»؛ اما سؤال مهم اینه که قبل از این جمله، چه چیزی در تجربه‌اش اتفاق افتاده؟",
-  "لحظه تصمیم" to "درست لحظه‌ای که $audience باید درباره $product تصمیم بگیره، کدوم ابهام باعث می‌شه مکث کنه؟",
-  "جزئیات نادیده" to "یک جزئیات کوچک در استفاده از $product هست که ممکنه تجربه $audience از «$pain» رو تغییر بده؛ کدوم جزئیاته؟",
-  "هزینه فرصت" to "وقتی $audience برای حل «$pain» تصمیم رو عقب می‌اندازه، چه فرصت مشخصی رو از دست می‌ده؟",
-  "مقایسه معیارمحور" to "برای $audience، انتخاب $product فقط بین ارزون و گرون نیست؛ کدوم معیار واقعاً به حل «$pain» کمک می‌کنه؟",
-  "قبل از خرید" to "قبل از اینکه برای حل «$pain» سراغ $product بری، این سه معیار رو بررسی کن تا انتخابت با نیازت هماهنگ باشه.",
-  "مخاطب نامناسب" to "اگر $audience انتظار داره $product بدون شناخت نیاز و شرایط استفاده، مشکل «$pain» رو حل کنه، شاید باید اول معیار انتخاب رو روشن کنه.",
-  "آزمایش رفتاری" to "این بار وقتی با «$pain» روبه‌رو شدی، به‌جای واکنش همیشگی یک تغییر کوچک در روش استفاده از $product امتحان کن و نتیجه رو ثبت کن."
- )
- val chosen=mutableListOf<HookResult>()
- for(i in 0 until count*3) {
-  val pair=templates[i%templates.size]
-  val shift=i/templates.size
-  val text=when(shift){0->pair.second;1->pair.second.replace("شاید","ممکنه").replace("اگر","وقتی");else->pair.second.replace("دقیقاً","واقعاً").replace("تصور کن","فرض کن")}
-  val norm=normalize(text)
-  val maxSimilarity=chosen.maxOfOrNull{similarity(normalize(it.text),norm)}?:0f
-  val repeated=maxSimilarity>.76f
-  if(!repeated) {
-   val quality=scoreHook(text,audience,pain)
-   val originality=(100-(maxSimilarity*100).roundToInt()).coerceIn(35,100)
-   chosen.add(HookResult(text,pair.first,quality,originality))
-  }
-  if(chosen.size>=count) break
- }
- if(chosen.size<count) templates.forEach { pair ->
-  if(chosen.size<count) {
-   val text=pair.second.replace("شاید","در تجربه واقعی، ممکنه")
-   if(chosen.none{similarity(normalize(it.text),normalize(text))>.72f}) chosen.add(HookResult(text,pair.first,scoreHook(text,audience,pain),70))
-  }
- }
- var extra = 0
- val extraPatterns = listOf(
-  "برای $audience، قبل از انتخاب $product یک سؤال مهم وجود داره: علت اصلی «$pain» رو دقیقاً می‌شناسی؟",
-  "یک موقعیت آشنا برای $audience: «$pain». آیا روشی که برای $product انتخاب کردی واقعاً با شرایطت سازگاره؟",
-  "اگر هدف $outcome هست، اول باید بفهمی «$pain» از کجا شروع می‌شه؛ نه اینکه فقط $product رو عوض کنی.",
-  "نقطه شروع متفاوت برای $audience اینه: به‌جای تمرکز روی $product، علت «$pain» رو بررسی کن.",
-  "قبل از اینکه $audience سراغ راه‌حل بعدی بره، بهتره این سؤال رو جواب بده: چه چیزی «$pain» رو تکرار می‌کنه؟",
-  "گاهی چیزی که $audience از $product انتظار داره با نیاز واقعی‌اش فرق داره؛ همین فاصله می‌تونه «$pain» رو ادامه‌دار کنه.",
-  "اگر $audience فقط یک بخش از مسیر رو تغییر بده، کدوم بخش بیشترین اثر رو روی «$pain» می‌ذاره؟",
-  "برای رسیدن به $outcome، شاید اولین قدم $audience نه خرید $product، بلکه تشخیص دقیق «$pain» باشه."
- )
- while (chosen.size < count && extra < extraPatterns.size) {
-  val text = extraPatterns[extra]
-  if (chosen.none { normalize(it.text) == normalize(text) }) {
-   chosen.add(HookResult(text, "زاویه تکمیلی", scoreHook(text, audience, pain), 75))
-  }
-  extra++
- }
- return chosen.take(count)
-}
-private fun normalize(value:String)=value.lowercase().replace("ي","ی").replace("ك","ک").replace(Regex("[^آ-یa-z0-9 ]")," ").replace(Regex("\\s+")," ").trim()
-private fun similarity(a:String,b:String):Float {
- val x=a.split(" ").filter{it.length>2}.toSet(); val y=b.split(" ").filter{it.length>2}.toSet()
- if(x.isEmpty()||y.isEmpty()) return 0f
- return x.intersect(y).size.toFloat()/x.union(y).size.toFloat()
-}
-private fun scoreHook(text:String,audience:String,pain:String):Int {
- var score=38
- if(text.contains(audience)) score+=14
- if(text.contains(pain)) score+=15
- if(text.length in 65..190) score+=10 else if(text.length in 45..230) score+=5
- if(text.contains("?")||text.contains("؟")) score+=7
- if(listOf("وقتی","مشتری","سفارش","قبل از","لحظه","سه بار","ساعت").any{text.contains(it)}) score+=9
- if(listOf("اما","ولی","به‌جای","درست لحظه‌ای").any{text.contains(it)}) score+=6
- if(listOf("راز مخفی","تضمینی","انفجاری","جادویی","هیچ‌کس نمی‌دونه").any{text.contains(it)}) score-=12
- return score.coerceIn(30,96)
 }
 
 @Composable
@@ -467,6 +391,16 @@ private fun CampaignPage(panel:Color,ink:Color,muted:Color,context:Context,back:
  var generated by remember{mutableStateOf(false)}
  PageHeader("معمار کمپین حرفه‌ای","ARVAN CAMPAIGN STRATEGY STUDIO",back,ink)
  Text("مدت و مسیر کمپین را متناسب با محصول، مخاطب و پیشنهادت انتخاب کن. این ابزار به‌جای تحمیل یک تقویم ثابت، مراحل را متناسب با طول کمپین تقسیم می‌کند.",color=muted,fontSize=12.sp,lineHeight=21.sp)
+ SavedCampaignProjectPicker(ink,muted){project->
+  product=project.product.name
+  audience=project.avatars.joinToString("، "){it.label}
+  pain=project.avatars.flatMap{it.pains}.distinct().joinToString("، ")
+  desire=project.avatars.flatMap{it.desires}.distinct().joinToString("، ")
+  offer=project.product.priceDescription
+  proof=project.evidence.joinToString("\n"){it.description}
+  duration=project.durationDays
+  generated=false
+ }
  InputField("محصول، خدمت یا دوره",product,{product=it},panel,ink)
  InputField("مخاطب اصلی و موقعیت رفتاری او",audience,{audience=it},panel,ink)
  InputField("درد یا مانع اصلی مخاطب",pain,{pain=it},panel,ink)
@@ -489,85 +423,16 @@ private fun CampaignPage(panel:Color,ink:Color,muted:Color,context:Context,back:
   val follow=(duration-warm-strategy-prep-1).coerceAtLeast(1)
   ContentPanel("نقشه کلان کمپین","مدت: $duration روز\nوارم‌آپ: $warm روز\nاستراتژی: $strategy روز\nآماده‌سازی: $prep روز\nروز فروش: ۱ روز\nپیگیری: $follow روز\n\nپیام مرکزی: $audience برای رسیدن به $desire باید مانع «$pain» را بهتر بشناسد و راه‌حل مناسب را ارزیابی کند.",panel,ink)
   for(day in 0 until duration) {
-   val phase=campaignPhase(day,duration,product,audience,pain,desire,offer,proof,bonus,price,capacity)
+   val phase=CampaignStrategyEngineCore.campaignPhase(day,duration,product,audience,pain,desire,offer,proof,bonus,price,capacity)
    val full="روز "+(day+1)+" | "+phase.first+"\n\n"+phase.second
    ContentPanel("روز "+(day+1)+" | "+phase.first,phase.second,panel,ink,action={copyText(context,full);Toast.makeText(context,"برنامه روز کپی شد",Toast.LENGTH_SHORT).show()})
-   val blueprint=campaignBlueprint(day,duration,product,audience,pain,desire,offer,proof,bonus,price,capacity)
+   val blueprint=CampaignStrategyEngineCore.campaignBlueprint(day,duration,product,audience,pain,desire,offer,proof,bonus,price,capacity)
    ContentPanel("فرمول و قالب سناریوی روز "+(day+1),blueprint,panel,ink,action={copyText(context,"روز "+(day+1)+" | "+blueprint);Toast.makeText(context,"فرمول و قالب روز کپی شد",Toast.LENGTH_SHORT).show()})
   }
   ContentPanel("چک‌لیست قبل از انتشار","□ ادعاها و نتایج قابل اثبات‌اند.\n□ نمونه‌ها و رضایت مشتری واقعی و مجاز به انتشارند.\n□ قیمت، شرایط، تحویل و پشتیبانی شفاف‌اند.\n□ ظرفیت و مهلت فقط در صورت واقعی بودن اعلام شده‌اند.\n□ CTA هر روز یک اقدام مشخص دارد.\n□ مسیر دایرکت تا پرداخت آزمایش شده است.\n□ KPI هر مرحله ثبت می‌شود.",panel,ink)
   Text("این خروجی نقشه استراتژیک اولیه است؛ متن نهایی هر استوری باید با اطلاعات واقعی محصول، نمونه‌ها و زبان برند تکمیل شود.",color=muted,fontSize=10.sp,lineHeight=17.sp)
  }
 }
-private fun campaignPhase(day:Int,total:Int,product:String,audience:String,pain:String,desire:String,offer:String,proof:String,bonus:String,price:String,capacity:String):Pair<String,String> {
- val warm=(total*30/100).coerceAtLeast(2)
- val strategy=(total*40/100).coerceAtLeast(2)
- val prep=if(total>=14) 2 else 1
- val follow=(total-warm-strategy-prep-1).coerceAtLeast(1)
- if(day<warm) {
-  val topics=listOf(
-   "بکوب | موقعیت واقعی و درد ملموس" to "از یک صحنه مشخص شروع کن: چه زمانی $audience با «$pain» روبه‌رو می‌شود؟ یک لحظه روزمره، جزئیات قابل مشاهده و پیامد نزدیک را روایت کن.\nهدف ذهنی: مخاطب مسئله را در تجربه خودش تشخیص دهد.\nCTA: نظرسنجی یا پاسخ کوتاه درباره تجربه شخصی.",
-   "ریشه مسئله | هزینه پنهان بی‌عملی" to "نشان بده «$pain» چه هزینه‌ای در زمان، پول، انرژی یا فرصت ایجاد می‌کند. زنجیره پیامد را واقعی و بدون بزرگ‌نمایی توضیح بده.\nهدف ذهنی: مخاطب اهمیت مسئله را درک کند.\nCTA: سؤال تشخیصی درباره مهم‌ترین پیامد.",
-   "باور اشتباه | اصلاح یک برداشت رایج" to "یک باور رایج درباره $product را انتخاب کن و با مثال نشان بده در چه شرایطی ناقص یا گمراه‌کننده است.\nهدف ذهنی: مخاطب نسبت به روش فعلی خود سؤال پیدا کند.\nCTA: انتخاب بین دو دیدگاه.",
-   "آموزش کاربردی | یک قدم کوچک" to "یک راهکار مستقل و قابل اجرا برای کاهش بخشی از «$pain» آموزش بده. وارم‌آپ باید واقعاً ارزش بدهد و صرفاً مقدمه فروش نباشد.\nهدف ذهنی: تجربه یک پیشرفت کوچک.\nCTA: اجرای راهکار و اعلام نتیجه.",
-   "معیار انتخاب | شناخت راه‌حل درست" to "سه معیار واقعی برای انتخاب راه‌حل مناسب معرفی کن. توضیح بده هر معیار برای چه شرایطی اهمیت دارد.\nهدف ذهنی: مخاطب بتواند گزینه‌ها را آگاهانه مقایسه کند.\nCTA: ذخیره راهنما یا اعلام مهم‌ترین معیار.",
-   "تصویر نتیجه | آینده مطلوب" to "نتیجه مطلوب «$desire» را در یک موقعیت واقعی و قابل تصور نمایش بده. نشان بده برای رسیدن به آن چه مهارت، ابزار یا تغییری لازم است.\nهدف ذهنی: شکل‌گیری امید واقع‌بینانه.\nCTA: سؤال درباره مهم‌ترین مانع رسیدن به نتیجه."
-  )
-  return "وارم‌آپ: "+topics[day%topics.size].first to topics[day%topics.size].second+"\n\nیادآوری: در این مرحله فشار خرید مستقیم وارد نکن. محصول را فقط به اندازه‌ای معرفی کن که شناخت و زمینه ذهنی مخاطب کامل شود."
- }
- if(day<warm+strategy) {
-  val index=day-warm
-  val topics=listOf(
-   "زاویه تازه | علت کمتر دیده‌شده" to "یک علت کمتر دیده‌شده برای «$pain» را توضیح بده. تفاوت نشانه و علت ریشه‌ای را روشن کن.\nهدف: مخاطب مسئله را عمیق‌تر بفهمد.\nCTA: پاسخ به یک سؤال تشخیصی.",
-   "امید | امکان تغییر" to "یک مسیر عملی و واقع‌بینانه برای حرکت به سمت «$desire» نشان بده. یک قدم کوچک و قابل انجام را آموزش بده.\nهدف: مخاطب باور کند تغییر ممکن است.\nCTA: اجرای یک قدم.",
-   "پل | معرفی راه‌حل" to "توضیح بده $product برای چه کسی و چه مسئله‌ای مناسب است، چگونه کار می‌کند و چه محدودیت‌هایی دارد.\nپیشنهاد: "+(offer.ifBlank{"ارزش اصلی را با زبان نتیجه مشتری توضیح بده."})+"\nCTA: درخواست جزئیات.",
-   "اعتماد | نمایش مدرک" to "مدرک واقعی ارائه کن: نمونه کار، فرایند، دموی محصول یا تجربه قابل استناد.\nمدرک: "+(proof.ifBlank{"یک نمونه واقعی آماده کن؛ نتیجه یا رضایت ساختگی منتشر نکن."})+"\nهدف: کاهش تردید درباره ادعا.\nCTA: پرسش درباره فرایند یا نمونه.",
-   "رفع اعتراض | پاسخ به مانع خرید" to "یک اعتراض مهم مثل قیمت، زمان، تناسب، اعتماد یا پشتیبانی را انتخاب کن. علت آن را روشن و با اطلاعات واقعی پاسخ بده.\nهدف: کاهش ابهام، نه فشار برای خرید.\nCTA: دعوت به طرح سؤال.",
-   "ارزش پیشنهاد | اجزای دریافتی" to "اجزای پیشنهاد و کاربرد هر جزء را توضیح بده. بونوس: "+(bonus.ifBlank{"اگر هدیه‌ای وجود ندارد، چیزی اضافه نکن."})+"\nهدف: روشن‌شدن ارزش واقعی پیشنهاد.\nCTA: درخواست دریافت شرایط کامل."
-  )
-  val selected=topics[index%topics.size]
-  return "استراتژی: "+selected.first to selected.second
- }
- if(day<warm+strategy+prep) {
-  return if(day==warm+strategy) "آماده‌سازی خرید | شفاف‌سازی پیشنهاد" to "مخاطب دقیقاً چه چیزی دریافت می‌کند، مناسب چه کسی است، شرایط تحویل و پشتیبانی چیست؟\nپیشنهاد: "+(offer.ifBlank{"ارزش اصلی محصول را شفاف بنویس."})+"\nقیمت: "+(price.ifBlank{"قیمت را فقط وقتی قطعی است اعلام کن."})+"\nهدیه: "+(bonus.ifBlank{"هدیه‌ای اعلام نشده."})+"\nمهلت/ظرفیت: "+(capacity.ifBlank{"محدودیت ویژه‌ای اعلام نشده."})+"\nCTA: هر سؤال درباره شرایط را بپرس."
-  else "آماده‌سازی خرید | آموزش مسیر اقدام" to "مرحله‌به‌مرحله نشان بده ثبت سفارش از کجا انجام می‌شود، چه اطلاعاتی لازم است، پرداخت چگونه است، محصول چه زمانی تحویل می‌شود و پشتیبانی کجاست.\nراهنمای تصویری تهیه کن و مسیر را با فردی ناآشنا آزمایش کن.\nCTA: رفع ابهام پیش از بازشدن فروش."
- }
- if(day==warm+strategy+prep) {
-  return "روز فروش | پیشنهاد و اقدام" to "پیام اصلی: اگر $audience می‌خواهد برای حل «$pain» به سمت «$desire» حرکت کند، اکنون پیشنهاد را با شرایط روشن بررسی کند.\nپیشنهاد: "+(offer.ifBlank{"محصول و ارزش اصلی آن را معرفی کن."})+"\nقیمت: "+(price.ifBlank{"قیمت و روش پرداخت را شفاف اعلام کن."})+"\nمدرک: "+(proof.ifBlank{"نمونه یا دموی واقعی ارائه کن."})+"\nبونوس: "+(bonus.ifBlank{"بونوس اعلام نشده است."})+"\nمهلت/ظرفیت: "+(capacity.ifBlank{"فوریت یا کمیابی اعلام نکن."})+"\nCTA: یک اقدام مشخص و قابل انجام بنویس؛ مثلاً ارسال کلمه سفارش یا تکمیل فرم."
- }
- val followIndex=day-(warm+strategy+prep+1)
- return if(followIndex==0) "پیگیری | پاسخ به تردیدها" to "به مخاطبانی که سؤال داشته‌اند پاسخ کامل بده. یک اعتراض پرتکرار را با مدرک روشن کن و مسیر اقدام را ساده توضیح بده.\nپیشنهاد: "+(offer.ifBlank{"شرایط پیشنهاد را شفاف کن."})+"\nمهلت واقعی: "+(capacity.ifBlank{"مهلت خاصی ثبت نشده است."})+"\nاز پیام انبوه تکراری یا فشار بی‌وقفه خودداری کن."
- else "تحلیل و پس از فروش | یادگیری کمپین" to "خریداران را با راهنمای شروع و پشتیبانی همراهی کن. برای نخریده‌ها دلیل عدم تصمیم را دسته‌بندی کن: قیمت، اعتماد، تناسب، زمان یا ابهام.\nداده‌ها را ثبت کن: بازدید، پاسخ، دایرکت واجدشرایط، کلیک، خرید و نرخ تبدیل. برای کمپین بعدی سه اصلاح مشخص استخراج کن."
-}
-
-private fun campaignBlueprint(day:Int,total:Int,product:String,audience:String,pain:String,desire:String,offer:String,proof:String,bonus:String,price:String,capacity:String):String {
- val warm=(total*30/100).coerceAtLeast(2)
- val strategy=(total*40/100).coerceAtLeast(2)
- val prep=if(total>=14)2 else 1
- val phase=when {
-  day<warm -> "وارم‌آپ"
-  day<warm+strategy -> "استراتژی"
-  day<warm+strategy+prep -> "آماده‌سازی خرید"
-  day==warm+strategy+prep -> "روز فروش"
-  else -> "پیگیری"
- }
- val formula=when(phase) {
-  "وارم‌آپ" -> "موقعیت واقعی + درد مشخص + پیامد ملموس + سؤال تعاملی"
-  "استراتژی" -> when((day-warm)%5) {0->"نشانه + علت ریشه‌ای + توضیح";1->"درد + امکان تغییر + قدم کوچک";2->"مسئله + معرفی مسیر + تناسب راه‌حل";3->"ادعا + مدرک واقعی + نتیجه";else->"اعتراض + همدلی + پاسخ مستند"}
-  "آماده‌سازی خرید" -> "ابهام مخاطب + پاسخ روشن + مراحل اقدام + CTA پرسش"
-  "روز فروش" -> "قلاب + نتیجه مطلوب + ارزش پیشنهاد + مدرک + شرایط + CTA"
-  else -> "تردید + پاسخ + مدرک/راهنما + دعوت بدون فشار"
- }
- val template=when(phase) {
-  "وارم‌آپ" -> "استوری ۱ (قلاب): «[لحظه واقعی]؛ وقتی $audience با $pain روبه‌رو می‌شود، چه اتفاقی می‌افتد؟»\nاستوری ۲ (بسط): یک پیامد ملموس و واقعی از این موقعیت را نشان بده.\nاستوری ۳ (بینش): چرا این مشکل تکرار می‌شود؟ یک نکته کاربردی بده.\nاستوری ۴ (تعامل): «برای تو کدام بخش سخت‌تر است؟»"
-  "استراتژی" -> "استوری ۱ (قلاب): یک نشانه یا باور رایج درباره «$pain» را مطرح کن.\nاستوری ۲ (کشف): علت، مانع یا اعتراض را با مثال توضیح بده.\nاستوری ۳ (امید/اعتماد): مسیر رسیدن به «$desire» را نشان بده؛ مدرک: "+(proof.ifBlank{"نمونه واقعی آماده کن."})+"\nاستوری ۴ (پل): "+(offer.ifBlank{"راه‌حل را معرفی کن."})+"\nاستوری ۵ (CTA): سؤال مرتبط بپرس یا درخواست جزئیات را دعوت کن."
-  "آماده‌سازی خرید" -> "استوری ۱: پیشنهاد دقیقاً برای چه کسی مناسب است؟\nاستوری ۲: چه چیزی دریافت می‌کند؟ "+(offer.ifBlank{"اجزای پیشنهاد را بنویس."})+"\nاستوری ۳: قیمت، تحویل و پشتیبانی را شفاف کن: "+(price.ifBlank{"قیمت را درج کن."})+"\nاستوری ۴: هدیه واقعی: "+(bonus.ifBlank{"در صورت وجود معرفی کن."})+"\nاستوری ۵: مسیر خرید را قدم‌به‌قدم آموزش بده؛ مهلت/ظرفیت: "+(capacity.ifBlank{"فقط اگر واقعی است."})
-  "روز فروش" -> "استوری ۱: قلاب متصل به درد اصلی مخاطب.\nاستوری ۲: نتیجه و ارزش قابل‌دستیابی را روشن کن.\nاستوری ۳: پیشنهاد و اجزای آن: "+(offer.ifBlank{"پیشنهاد را بنویس."})+"\nاستوری ۴: مدرک واقعی: "+(proof.ifBlank{"دمو یا نمونه ارائه کن."})+"\nاستوری ۵: قیمت و شرایط: "+(price.ifBlank{"قیمت را درج کن."})+"؛ محدودیت واقعی: "+(capacity.ifBlank{"فوریت نساز."})+"\nاستوری ۶: یک CTA روشن و واحد."
-  else -> "استوری ۱: تردید پرتکرار را بدون قضاوت نام ببر.\nاستوری ۲: پاسخ کوتاه، دقیق و مستند بده.\nاستوری ۳: مسیر تصمیم یا خرید را دوباره ساده کن.\nاستوری ۴: برای سؤال باقی‌مانده دعوت کن؛ از فشار یا فوریت ساختگی پرهیز کن."
- }
- return "مرحله روز: $phase\nفرمول سناریو: $formula\n\nقالب پیشنهادی استوری‌ها:\n$template\n\nنکته اجرایی: هر استوری فقط یک پیام اصلی داشته باشد؛ استوری اول قلاب مشخص داشته باشد و CTA با مرحله کمپین هماهنگ بماند. ادعاها و کمیابی را فقط با داده واقعی مطرح کن."
-}
-
 @Composable
 fun PageHeader(title:String,subtitle:String,back:()->Unit,ink:Color) {
  TextButton(onClick=back,contentPadding=PaddingValues(horizontal=0.dp,vertical=4.dp)) {

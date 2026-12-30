@@ -67,7 +67,7 @@ jobs:
           profile: pixel_6
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
-          script: bash scripts/android-emulator-smoke-test.sh
+          script: gradle connectedDebugAndroidTest && bash scripts/android-emulator-smoke-test.sh && python3 scripts/android-emulator-deep-test.py
 
       - name: Upload test evidence
         if: always()
