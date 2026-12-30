@@ -277,21 +277,37 @@ private fun HookEngine(panel: Color, ink: Color, muted: Color, onBack: () -> Uni
  var count by remember { mutableIntStateOf(10) }
  var results by remember { mutableStateOf(emptyList<HookResult>()) }
  var message by remember { mutableStateOf("") }
+ var selectedProject by remember { mutableStateOf<CampaignProject?>(null) }
+ var selectedAvatarId by remember { mutableStateOf("") }
  PageHeader("موتور تولید قلاب","EXPERT HOOK GENERATOR",onBack,ink)
  Text("اطلاعات واقعی محصول و مخاطب را وارد کن تا خروجی‌ها زاویه‌های متفاوت داشته باشند.",color=muted,fontSize=12.sp,lineHeight=21.sp)
  SavedCampaignProjectPicker(ink,muted){project->
+  selectedProject=project
+  selectedAvatarId=project.avatars.firstOrNull()?.id.orEmpty()
   product=project.product.name
   audience=project.avatars.joinToString("، "){it.label}
   pain=project.avatars.flatMap{it.pains}.distinct().joinToString("، ")
   desire=project.avatars.flatMap{it.desires}.distinct().joinToString("، ")
   results=emptyList()
-  message="اطلاعات پروژه بارگذاری شد."
+  message="اطلاعات پروژه بارگذاری شد؛ آواتار موردنظر را انتخاب کن."
+ }
+ if(selectedProject!=null){
+  Text("آواتار پروژه (سطح آگاهی و اعتراض‌های خرید در تولید لحاظ می‌شوند)",color=ink,fontSize=12.sp,fontWeight=FontWeight.Bold)
+  Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){
+   selectedProject!!.avatars.forEach { avatar ->
+    FilterChip(
+     selected=selectedAvatarId==avatar.id,
+     onClick={selectedAvatarId=avatar.id;results=emptyList()},
+     label={Text(avatar.label,fontSize=10.sp)}
+    )
+   }
+  }
  }
  Spacer(Modifier.height(13.dp))
- InputField("محصول یا خدمت",product,{product=it},panel,ink)
- InputField("آواتار دقیق مخاطب",audience,{audience=it},panel,ink)
- InputField("درد یا مانع اصلی",pain,{pain=it},panel,ink)
- InputField("خواسته یا نتیجه مطلوب (اختیاری)",desire,{desire=it},panel,ink)
+ InputField("محصول یا خدمت",product,{product=it;selectedProject=null},panel,ink)
+ InputField("آواتار دقیق مخاطب",audience,{audience=it;selectedProject=null},panel,ink)
+ InputField("درد یا مانع اصلی",pain,{pain=it;selectedProject=null},panel,ink)
+ InputField("خواسته یا نتیجه مطلوب (اختیاری)",desire,{desire=it;selectedProject=null},panel,ink)
  Spacer(Modifier.height(8.dp))
  Text("تعداد خروجی",color=ink,fontSize=13.sp,fontWeight=FontWeight.Bold)
  Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
@@ -300,7 +316,16 @@ private fun HookEngine(panel: Color, ink: Color, muted: Color, onBack: () -> Uni
  Spacer(Modifier.height(10.dp))
  Button(onClick={
   if(product.isBlank()||audience.isBlank()||pain.isBlank()) { message="برای تولید دقیق، محصول، مخاطب و درد را کامل کن."; results=emptyList() }
-  else { results=HookEngineCore.generateHooks(product.trim(),audience.trim(),pain.trim(),desire.trim(),count); message="خروجی‌ها از ۲۰ زاویه تخصصی ساخته شدند. امتیازها معیارهای داخلی و نسبی‌اند." }
+  else {
+   val project=selectedProject
+   val avatar=project?.avatars?.firstOrNull{it.id==selectedAvatarId}
+   results=if(project!=null&&avatar!=null) {
+    HookEngineCore.generateHooks(project,avatar,count)
+   } else {
+    HookEngineCore.generateHooks(product.trim(),audience.trim(),pain.trim(),desire.trim(),count)
+   }
+   message=if(project!=null&&avatar!=null) "تولید با توجه به سطح آگاهی، موقعیت و اعتراض‌های آواتار انجام شد." else "خروجی‌ها از زاویه‌های تخصصی ساخته شدند. امتیازها معیارهای داخلی و نسبی‌اند."
+  }
  },modifier=Modifier.fillMaxWidth().height(52.dp),colors=ButtonDefaults.buttonColors(containerColor=Purple),shape=RoundedCornerShape(15.dp)) { Text("✦  تولید $count قلاب تخصصی",color=White,fontWeight=FontWeight.Bold,fontSize=15.sp) }
  if(message.isNotBlank()) { Spacer(Modifier.height(8.dp)); Text(message,color=if(results.isEmpty()) Color(0xFFFF8A8A) else Cyan,fontSize=11.sp) }
  if(results.isNotEmpty()) {
