@@ -11,7 +11,16 @@ data class HookResult(val text: String, val angle: String, val score: Int, val o
  * Scores are editorial heuristics, not predictions of attention, conversion, or sales.
  */
 object HookEngineCore {
- fun generateHooks(product:String,audience:String,pain:String,desire:String,count:Int):List<HookResult> {
+ fun generateHooks(
+  product: String,
+  audience: String,
+  pain: String,
+  desire: String,
+  count: Int,
+  awarenessLevel: AwarenessLevel = AwarenessLevel.PROBLEM_AWARE,
+  objection: String = "",
+  audienceContext: String = ""
+ ): List<HookResult> {
   require(product.isNotBlank()) { "Product or service must not be blank." }
   require(audience.isNotBlank()) { "Target audience must not be blank." }
   require(pain.isNotBlank()) { "Primary pain point must not be blank." }
@@ -20,7 +29,36 @@ object HookEngineCore {
   val cleanAudience=audience.trim()
   val cleanPain=pain.trim()
   val outcome=desire.trim().ifBlank{"نتیجه‌ای که دنبالش هستی"}
-  val templates=listOf(
+  val cleanObjection=objection.trim().ifBlank{"ابهام اصلی پیش از تصمیم"}
+  val cleanContext=audienceContext.trim()
+  val awarenessTemplates = when (awarenessLevel) {
+   AwarenessLevel.UNAWARE -> listOf(
+    "نشانه پیش از آگاهی" to "برای $cleanAudience در $cleanContext، کدام اتفاق کوچک نشان می‌دهد روش فعلی دیگر به‌خوبی جواب نمی‌دهد؟",
+    "رفتار نادیده" to "شاید $cleanAudience هنوز مسئله را به زبان نیاورده؛ اما وقتی $cleanPain در $cleanContext تکرار می‌شود، چه چیزی تغییر می‌کند؟",
+    "لحظه قابل تشخیص" to "اگر $cleanAudience در $cleanContext با این نشانه روبه‌رو شود، احتمالاً قبل از شناخت علت چه واکنشی نشان می‌دهد؟"
+   )
+   AwarenessLevel.PROBLEM_AWARE -> listOf(
+    "ریشه‌یابی مسئله" to "$cleanAudience می‌داند با «$cleanPain» روبه‌روست؛ اما کدام عامل در $cleanContext باعث تکرار آن می‌شود؟",
+    "هزینه ادامه مسئله" to "وقتی «$cleanPain» برای $cleanAudience در $cleanContext ادامه پیدا می‌کند، چه زمان یا فرصتی از دست می‌رود؟",
+    "تفکیک نشانه از علت" to "برای $cleanAudience، «$cleanPain» نشانه است یا علت اصلی هنوز در $cleanContext پنهان مانده؟"
+   )
+   AwarenessLevel.SOLUTION_AWARE -> listOf(
+    "معیار انتخاب راه‌حل" to "$cleanAudience برای حل «$cleanPain» با چند راه روبه‌روست؛ در $cleanContext کدام معیار باید اولویت داشته باشد؟",
+    "مقایسه روش‌ها" to "قبل از انتخاب راه‌حل برای «$cleanPain»، $cleanAudience باید چه تفاوتی را میان روش‌ها در $cleanContext بررسی کند؟",
+    "هزینه انتخاب اشتباه" to "اگر $cleanAudience برای «$cleanPain» فقط بر اساس ظاهر راه‌حل تصمیم بگیرد، چه ریسکی در $cleanContext ایجاد می‌شود؟"
+   )
+   AwarenessLevel.PRODUCT_AWARE -> listOf(
+    "رفع اعتراض محصول" to "$cleanAudience درباره $cleanProduct تردید دارد: «$cleanObjection». چه مدرک مشخصی می‌تواند این ابهام را روشن کند؟",
+    "تناسب محصول با شرایط" to "آیا $cleanProduct برای شرایط واقعی $cleanAudience در $cleanContext مناسب است؟ این سه معیار را بررسی کن.",
+    "اثبات به‌جای وعده" to "به‌جای تعریف کلی از $cleanProduct، کدام نمونه واقعی می‌تواند نگرانی $cleanAudience درباره «$cleanObjection» را پاسخ دهد؟"
+   )
+   AwarenessLevel.MOST_AWARE -> listOf(
+    "تصمیم آگاهانه" to "$cleanAudience اطلاعات $cleanProduct را دارد؛ پیش از تصمیم نهایی، کدام شرط مهم هنوز باید روشن شود؟",
+    "رفع مانع نهایی" to "اگر $cleanProduct با نیاز $cleanAudience هماهنگ است، آیا «$cleanObjection» تنها مانع باقی‌مانده برای اقدام است؟",
+    "شفاف‌سازی اقدام" to "قبل از انتخاب $cleanProduct، $cleanAudience باید درباره قیمت، اجرا و پشتیبانی دقیقاً چه چیزی را بداند؟"
+   )
+  }
+  val templates=awarenessTemplates+listOf(
    "درد ملموس" to "وقتی $cleanAudience برای $cleanProduct وقت می‌گذاره اما هنوز با «$cleanPain» درگیره، دقیقاً کجای مسیر گیر کرده؟",
    "کنجکاوی" to "یک جزئیات در استفاده از $cleanProduct هست که می‌تونه تجربه $cleanAudience از «$cleanPain» رو تغییر بده؛ اون جزئیات چیه؟",
    "تضاد" to "شاید راه‌حل «$cleanPain» برای $cleanAudience، بیشتر کار کردن با $cleanProduct نباشه؛ شاید اول باید یک چیز رو متفاوت ببینه.",
@@ -82,6 +120,26 @@ object HookEngineCore {
    extra++
   }
   return chosen.take(count)
+ }
+ fun generateHooks(project: CampaignProject, avatar: AvatarProfile, count: Int): List<HookResult> {
+  require(project.avatars.any { it.id == avatar.id }) {
+   "Selected avatar must belong to the supplied campaign project."
+  }
+  val pain = avatar.pains.firstOrNull()?.takeIf { it.isNotBlank() }
+   ?: project.product.description.takeIf { it.isNotBlank() }
+   ?: project.product.name
+  val desire = avatar.desires.firstOrNull().orEmpty()
+  val objection = avatar.objections.firstOrNull().orEmpty()
+  return generateHooks(
+   product = project.product.name,
+   audience = avatar.label,
+   pain = pain,
+   desire = desire,
+   count = count,
+   awarenessLevel = avatar.awarenessLevel,
+   objection = objection,
+   audienceContext = avatar.context
+  )
  }
  private fun normalize(value:String)=value.lowercase().replace("ي","ی").replace("ك","ک").replace(Regex("[^آ-یa-z0-9 ]")," ").replace(Regex("\\s+")," ").trim()
  private fun similarity(a:String,b:String):Float {
