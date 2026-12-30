@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.sp
 fun CampaignIdeaLabPage(panel:Color,ink:Color,muted:Color,back:()->Unit){
  val ctx=LocalContext.current
  val projectRepository=remember(ctx){CampaignProjectRepository(ctx)}
- var savedCount by remember{mutableIntStateOf(projectRepository.getAll().size)}
+ var savedProjects by remember{mutableStateOf(projectRepository.getAll())}
  var product by remember{mutableStateOf("")};var category by remember{mutableStateOf("")};var audience by remember{mutableStateOf("")};var pain by remember{mutableStateOf("")};var desire by remember{mutableStateOf("")};var features by remember{mutableStateOf("")};var proof by remember{mutableStateOf("")};var offer by remember{mutableStateOf("")};var goal by remember{mutableStateOf("فروش")};var ready by remember{mutableStateOf(false)}
  Column(Modifier.fillMaxWidth()){
   PageHeader("اتاق فرمان ایده‌پردازی کمپین","ARVAN CAMPAIGN IDEA LAB",back,ink)
@@ -60,12 +60,45 @@ fun CampaignIdeaLabPage(panel:Color,ink:Color,muted:Color,back:()->Unit){
      evidence=evidenceItems
     )
     projectRepository.save(project)
-    savedCount=projectRepository.getAll().size
+    savedProjects=projectRepository.getAll()
     Toast.makeText(ctx,"پروژه به‌صورت آفلاین ذخیره شد",Toast.LENGTH_SHORT).show()
    },modifier=Modifier.fillMaxWidth().padding(vertical=5.dp),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF3454A4))){
-    Text("ذخیره پروژه به‌صورت آفلاین • $savedCount پروژه",color=Color.White,fontWeight=FontWeight.Bold)
+    Text("ذخیره پروژه به‌صورت آفلاین • ${savedProjects.size} پروژه",color=Color.White,fontWeight=FontWeight.Bold)
    }
    Button(onClick={val all="ARVAN CAMPAIGN IDEA LAB\nمحصول: "+product+"\nمخاطب: "+audience+"\nهدف: "+goal+"\n"+lenses.joinToString("\n"){it.title+": "+it.diagnosticQuestion};val cm=ctx.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as ClipboardManager;cm.setPrimaryClip(ClipData.newPlainText("ARVAN Campaign Ideas",all));Toast.makeText(ctx,"نقشه ایده‌ها کپی شد",Toast.LENGTH_SHORT).show()},modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF29BFCB))){Text("کپی نقشه ایده‌پردازی",color=Color(0xFF071525),fontWeight=FontWeight.Bold)}
+  }
+  if(savedProjects.isNotEmpty()){
+   Spacer(Modifier.height(12.dp))
+   Text("پروژه‌های ذخیره‌شده روی دستگاه",color=ink,fontSize=15.sp,fontWeight=FontWeight.Bold)
+   savedProjects.forEach{saved->
+    IdeaCard(saved.name,"محصول: "+saved.product.name+"\nآواتارها: "+saved.avatars.joinToString("، "){it.label}+"\nهدف: "+saved.goal.name,panel,ink)
+    Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
+     OutlinedButton(onClick={
+      product=saved.product.name
+      category=saved.product.positioning
+      audience=saved.avatars.joinToString("، "){it.label}
+      pain=saved.avatars.flatMap{it.pains}.distinct().joinToString("، ")
+      desire=saved.avatars.flatMap{it.desires}.distinct().joinToString("، ")
+      features=saved.product.features.joinToString("\n")
+      proof=saved.evidence.joinToString("\n"){it.description}
+      offer=saved.product.priceDescription
+      goal=when(saved.goal){
+       CampaignGoal.AUDIENCE_GROWTH->"جذب مخاطب"
+       CampaignGoal.EDUCATION->"معرفی محصول"
+       CampaignGoal.LEAD_GENERATION->"اعتمادسازی"
+       CampaignGoal.REGISTRATION->"ثبت‌نام"
+       else->"فروش"
+      }
+      ready=true
+      Toast.makeText(ctx,"اطلاعات پروژه بارگذاری شد",Toast.LENGTH_SHORT).show()
+     },modifier=Modifier.weight(1f)){Text("بارگذاری پروژه",color=ink)}
+     OutlinedButton(onClick={
+      projectRepository.delete(saved.id)
+      savedProjects=projectRepository.getAll()
+      Toast.makeText(ctx,"پروژه از دستگاه حذف شد",Toast.LENGTH_SHORT).show()
+     }){Text("حذف",color=Color(0xFFFF7777))}
+    }
+   }
   }
   Text("این موتور چارچوب آفلاین و قاعده‌محور است؛ ادعای تحقیق زنده بازار یا تحلیل رقبا ندارد. ایده‌ها باید با داده مشتری و شواهد واقعی اعتبارسنجی شوند.",color=muted,fontSize=10.sp,lineHeight=17.sp)
  }
