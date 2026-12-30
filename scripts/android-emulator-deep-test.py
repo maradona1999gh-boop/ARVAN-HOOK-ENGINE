@@ -102,7 +102,7 @@ def shot(name):
         ["adb", "exec-out", "screencap", "-p"],
         check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE
     )
-    if not result.stdout.startswith(b"\\x89PNG\\r\\n\\x1a\\n"):
+    if not result.stdout.startswith(b"\x89PNG\r\n\x1a\n"):
         raise RuntimeError("Emulator screencap did not return a valid PNG for " + name)
     with open(OUT + "/" + name + ".png", "wb") as image:
         image.write(result.stdout)
