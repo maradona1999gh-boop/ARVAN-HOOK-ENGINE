@@ -3,6 +3,8 @@ package com.arvan.hookengine
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -21,6 +23,32 @@ fun CampaignIdeaLabPage(panel:Color,ink:Color,muted:Color,back:()->Unit){
  val ctx=LocalContext.current
  val projectRepository=remember(ctx){CampaignProjectRepository(ctx)}
  var savedProjects by remember{mutableStateOf(projectRepository.getAll())}
+ val exportBackupLauncher = rememberLauncherForActivityResult(
+  contract = ActivityResultContracts.CreateDocument("application/json")
+ ) { uri ->
+  if(uri != null) {
+   runCatching {
+    ctx.contentResolver.openOutputStream(uri)?.bufferedWriter(Charsets.UTF_8)?.use {
+     it.write(projectRepository.exportBackupJson())
+    } ?: error("امکان نوشتن فایل وجود ندارد")
+   }.onSuccess { Toast.makeText(ctx,"فایل پشتیبان ذخیره شد",Toast.LENGTH_SHORT).show() }
+    .onFailure { Toast.makeText(ctx,"ذخیره پشتیبان ناموفق بود: ${it.message}",Toast.LENGTH_LONG).show() }
+  }
+ }
+ val importBackupLauncher = rememberLauncherForActivityResult(
+  contract = ActivityResultContracts.OpenDocument()
+ ) { uri ->
+  if(uri != null) {
+   runCatching {
+    val json = ctx.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
+     ?: error("امکان خواندن فایل وجود ندارد")
+    projectRepository.restoreBackupJson(json)
+   }.onSuccess { count ->
+    savedProjects = projectRepository.getAll()
+    Toast.makeText(ctx,"$count پروژه بازیابی شد؛ پروژه‌های قبلی حفظ شدند",Toast.LENGTH_LONG).show()
+   }.onFailure { Toast.makeText(ctx,"فایل پشتیبان معتبر نیست یا قابل خواندن نیست: ${it.message}",Toast.LENGTH_LONG).show() }
+  }
+ }
  var product by remember{mutableStateOf("")};var category by remember{mutableStateOf("")};var audience by remember{mutableStateOf("")};var pain by remember{mutableStateOf("")};var desire by remember{mutableStateOf("")};var features by remember{mutableStateOf("")};var proof by remember{mutableStateOf("")};var offer by remember{mutableStateOf("")};var goal by remember{mutableStateOf("فروش")};var ready by remember{mutableStateOf(false)}
  Column(Modifier.fillMaxWidth()){
   PageHeader("اتاق فرمان ایده‌پردازی کمپین","ARVAN CAMPAIGN IDEA LAB",back,ink)
@@ -66,6 +94,18 @@ fun CampaignIdeaLabPage(panel:Color,ink:Color,muted:Color,back:()->Unit){
     Text("ذخیره پروژه به‌صورت آفلاین • ${savedProjects.size} پروژه",color=Color.White,fontWeight=FontWeight.Bold)
    }
    Button(onClick={val all="ARVAN CAMPAIGN IDEA LAB\nمحصول: "+product+"\nمخاطب: "+audience+"\nهدف: "+goal+"\n"+lenses.joinToString("\n"){it.title+": "+it.diagnosticQuestion};val cm=ctx.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as ClipboardManager;cm.setPrimaryClip(ClipData.newPlainText("ARVAN Campaign Ideas",all));Toast.makeText(ctx,"نقشه ایده‌ها کپی شد",Toast.LENGTH_SHORT).show()},modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF29BFCB))){Text("کپی نقشه ایده‌پردازی",color=Color(0xFF071525),fontWeight=FontWeight.Bold)}
+  }
+  Column(Modifier.fillMaxWidth().padding(vertical=10.dp)) {
+   Text("مدیریت پشتیبان آفلاین",color=ink,fontSize=14.sp,fontWeight=FontWeight.Bold)
+   Text("از پروژه‌های ذخیره‌شده فایل پشتیبان بگیر یا نسخه قبلی را بدون حذف پروژه‌های دیگر بازیابی کن.",color=muted,fontSize=11.sp,lineHeight=18.sp)
+   Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+    OutlinedButton(onClick={exportBackupLauncher.launch("arvan-campaign-backup.json")},modifier=Modifier.weight(1f)) {
+     Text("خروجی پشتیبان",color=ink,fontSize=11.sp)
+    }
+    OutlinedButton(onClick={importBackupLauncher.launch(arrayOf("application/json","text/json","*/*"))},modifier=Modifier.weight(1f)) {
+     Text("بازیابی پشتیبان",color=ink,fontSize=11.sp)
+    }
+   }
   }
   if(savedProjects.isNotEmpty()){
    Spacer(Modifier.height(12.dp))
