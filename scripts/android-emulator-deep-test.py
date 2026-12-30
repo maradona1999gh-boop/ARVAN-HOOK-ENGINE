@@ -52,6 +52,35 @@ def has_text(target):
     wanted = normalize(target)
     return any(wanted in label for label in labels())
 
+def dismiss_system_anr_dialog():
+    # On cold boot, the Pixel Launcher can briefly show an ANR dialog over
+    # the already-running app. This is an emulator/system dialog, not an app
+    # crash; dismiss it before inspecting the app's accessibility hierarchy.
+    for _ in range(3):
+        try:
+            current = labels()
+        except Exception:
+            time.sleep(1)
+            continue
+        if not any("isntresponding" in label or "isn'tresponding" in label
+                   for label in current):
+            return
+        if any(normalize("Wait") in label for label in current):
+            tap_text("Wait", attempts=1)
+        else:
+            adb("shell", "input", "keyevent", "4")
+        time.sleep(2)
+    try:
+        current = labels()
+        if any("isntresponding" in label or "isn'tresponding" in label
+               for label in current):
+            diagnostics("system-anr-dialog")
+            raise RuntimeError("System ANR dialog remained over the app after dismissal attempts.")
+    except RuntimeError:
+        raise
+    except Exception:
+        pass
+
 def wait_any(targets, seconds=25):
     end = time.time() + seconds
     while time.time() < end:
@@ -109,6 +138,7 @@ modules = [
     ("ایده‌پردازی کمپین", "اتاق فرمان ایده‌پردازی کمپین", "module-idea-lab"),
 ]
 
+dismiss_system_anr_dialog()
 home_marker = wait_any(["مرکز فرماندهی", "قلاب‌نویسی", "ENGINE READY", "موتور تولید قلاب"], 30)
 if not home_marker:
     diagnostics("home-render-failed")
