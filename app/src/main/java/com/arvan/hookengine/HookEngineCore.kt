@@ -19,7 +19,9 @@ object HookEngineCore {
   count: Int,
   awarenessLevel: AwarenessLevel = AwarenessLevel.PROBLEM_AWARE,
   objection: String = "",
-  audienceContext: String = ""
+  audienceContext: String = "",
+  campaignGoal: CampaignGoal? = null,
+  verifiedEvidence: List<String> = emptyList()
  ): List<HookResult> {
   require(product.isNotBlank()) { "Product or service must not be blank." }
   require(audience.isNotBlank()) { "Target audience must not be blank." }
@@ -58,7 +60,41 @@ object HookEngineCore {
     "شفاف‌سازی اقدام" to "قبل از انتخاب $cleanProduct، $cleanAudience باید درباره قیمت، اجرا و پشتیبانی دقیقاً چه چیزی را بداند؟"
    )
   }
-  val templates=awarenessTemplates+listOf(
+  val goalTemplates = when (campaignGoal) {
+   CampaignGoal.AUDIENCE_GROWTH -> listOf(
+    "رشد مخاطب هدفمند" to "اگر $cleanAudience دنبال محتوای مرتبط با «$cleanPain» است، چه نشانه‌ای کمک می‌کند بفهمد این صفحه برای اوست؟",
+    "ارزش دنبال‌کردن" to "چه چیزی باعث می‌شود $cleanAudience به‌جای عبور از محتوای $cleanProduct، برای دریافت نکته بعدی برگردد؟"
+   )
+   CampaignGoal.LEAD_GENERATION -> listOf(
+    "آمادگی برای ارتباط" to "قبل از اینکه $cleanAudience برای حل «$cleanPain» درخواست مشاوره بدهد، چه اطلاعاتی باید روشن باشد؟",
+    "مانع ثبت سرنخ" to "چه ابهامی ممکن است باعث شود $cleanAudience با وجود نیاز به $cleanProduct، اطلاعات تماسش را ثبت نکند؟"
+   )
+   CampaignGoal.SALES -> listOf(
+    "معیار تصمیم خرید" to "برای خرید $cleanProduct، $cleanAudience باید کدام معیار را با شرایط واقعی خودش تطبیق دهد؟",
+    "تردید پیش از سفارش" to "اگر $cleanAudience هنوز برای سفارش $cleanProduct مکث می‌کند، کدام سؤال درباره نتیجه یا شرایط خرید بی‌پاسخ مانده؟"
+   )
+   CampaignGoal.REGISTRATION -> listOf(
+    "تناسب ثبت‌نام" to "قبل از ثبت‌نام در $cleanProduct، $cleanAudience باید چه چیزی درباره زمان و سطح دوره بداند؟",
+    "هزینه تعویق ثبت‌نام" to "اگر $cleanAudience تصمیم ثبت‌نام را عقب بیندازد، چه فرصت یادگیری مرتبط با «$cleanPain» را از دست می‌دهد؟"
+   )
+   CampaignGoal.RETENTION -> listOf(
+    "ادامه استفاده" to "چه مانعی ممکن است باعث شود $cleanAudience استفاده از $cleanProduct را پیش از رسیدن به نتیجه متوقف کند؟",
+    "پیشرفت قابل مشاهده" to "برای اینکه $cleanAudience ادامه مسیر با $cleanProduct را منطقی بداند، چه پیشرفت کوچکی باید قابل مشاهده باشد؟"
+   )
+   CampaignGoal.EDUCATION -> listOf(
+    "یادگیری کاربردی" to "برای فهم بهتر «$cleanPain»، $cleanAudience کدام مفهوم را باید اول با یک مثال واقعی یاد بگیرد؟",
+    "اصلاح یک برداشت" to "کدام برداشت نادرست درباره «$cleanPain» ممکن است مسیر یادگیری $cleanAudience را دشوار کند؟"
+   )
+   null -> emptyList()
+  }
+  val evidenceTemplates = verifiedEvidence
+   .filter { it.isNotBlank() }
+   .distinct()
+   .take(3)
+   .mapIndexed { index, evidence ->
+    ("پشتوانه واقعی " + (index + 1)) to "در بررسی $cleanProduct، این شاهد ثبت‌شده وجود دارد: «${evidence.trim()}». این شاهد دقیقاً کدام بخش از نگرانی $cleanAudience درباره «$cleanPain» را روشن می‌کند؟"
+   }
+  val templates=awarenessTemplates+goalTemplates+evidenceTemplates+listOf(
    "درد ملموس" to "وقتی $cleanAudience برای $cleanProduct وقت می‌گذاره اما هنوز با «$cleanPain» درگیره، دقیقاً کجای مسیر گیر کرده؟",
    "کنجکاوی" to "یک جزئیات در استفاده از $cleanProduct هست که می‌تونه تجربه $cleanAudience از «$cleanPain» رو تغییر بده؛ اون جزئیات چیه؟",
    "تضاد" to "شاید راه‌حل «$cleanPain» برای $cleanAudience، بیشتر کار کردن با $cleanProduct نباشه؛ شاید اول باید یک چیز رو متفاوت ببینه.",
@@ -138,7 +174,9 @@ object HookEngineCore {
    count = count,
    awarenessLevel = avatar.awarenessLevel,
    objection = objection,
-   audienceContext = avatar.context
+   audienceContext = avatar.context,
+   campaignGoal = project.goal,
+   verifiedEvidence = project.evidence.filter { it.isVerified }.map { it.description }
   )
  }
  private fun normalize(value:String)=value.lowercase().replace("ي","ی").replace("ك","ک").replace(Regex("[^آ-یa-z0-9 ]")," ").replace(Regex("\\s+")," ").trim()
