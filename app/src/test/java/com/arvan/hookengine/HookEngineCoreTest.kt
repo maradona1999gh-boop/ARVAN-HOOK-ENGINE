@@ -133,4 +133,47 @@ class HookEngineCoreTest {
         }
     }
 
+    @Test
+    fun campaignGoalChangesGeneratedAngles() {
+        val sales = HookEngineCore.generateHooks(
+            product, audience, pain, desire, 12,
+            campaignGoal = CampaignGoal.SALES
+        )
+        val education = HookEngineCore.generateHooks(
+            product, audience, pain, desire, 12,
+            campaignGoal = CampaignGoal.EDUCATION
+        )
+        assertTrue(sales.any { it.angle == "معیار تصمیم خرید" })
+        assertTrue(education.any { it.angle == "یادگیری کاربردی" })
+    }
+
+    @Test
+    fun onlyVerifiedProjectEvidenceCanEnterGeneratedHooks() {
+        val avatar = AvatarProfile(
+            id = "evidence-avatar", label = audience, context = "هنگام بررسی پیشنهاد",
+            pains = listOf(pain), desires = listOf(desire),
+            awarenessLevel = AwarenessLevel.PRODUCT_AWARE
+        )
+        val project = CampaignProject(
+            id = "evidence-project", name = "پروژه شواهد",
+            product = ProductBrief(product, "شرح", emptyList(), emptyList()),
+            avatars = listOf(avatar),
+            goal = CampaignGoal.SALES,
+            durationDays = 5,
+            evidence = listOf(
+                CampaignEvidence("تجربه تأییدشده", "۱۲ نمونه بررسی‌شده", EvidenceType.DATA, true),
+                CampaignEvidence("ادعای تأییدنشده", "نتیجه قطعی و تضمینی", EvidenceType.OTHER, false)
+            )
+        )
+        val result = HookEngineCore.generateHooks(project, avatar, 20)
+        assertTrue(result.any { it.text.contains("۱۲ نمونه بررسی‌شده") })
+        assertFalse(result.any { it.text.contains("نتیجه قطعی و تضمینی") })
+    }
+
+    @Test
+    fun directGenerationWithoutGoalOrEvidenceRemainsSupported() {
+        val result = HookEngineCore.generateHooks(product, audience, pain, desire, 5)
+        assertEquals(5, result.size)
+    }
+
 }
