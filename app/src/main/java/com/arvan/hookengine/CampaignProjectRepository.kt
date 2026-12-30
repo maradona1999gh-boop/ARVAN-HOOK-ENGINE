@@ -170,6 +170,7 @@ class CampaignProjectRepository(context: Context) :
 
     companion object {
         private const val DATABASE_NAME = "arvan_campaign_projects.db"
+        private const val PROJECT_SCHEMA_VERSION = 1
         private const val DATABASE_VERSION = 1
         private const val TABLE_PROJECTS = "campaign_projects"
         private const val COL_ID = "project_id"
