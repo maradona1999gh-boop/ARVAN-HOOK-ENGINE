@@ -38,9 +38,10 @@ class CampaignProjectRepository(context: Context) :
             put(COL_UPDATED_AT, System.currentTimeMillis())
             put(COL_PAYLOAD, encode(project).toString())
         }
-        writableDatabase.insertWithOnConflict(
+        val rowId = writableDatabase.insertWithOnConflict(
             TABLE_PROJECTS, null, values, SQLiteDatabase.CONFLICT_REPLACE
         )
+        check(rowId != -1L) { "Could not save campaign project: ${project.id}" }
     }
 
     fun get(id: String): CampaignProject? {
@@ -111,6 +112,9 @@ class CampaignProjectRepository(context: Context) :
     }
 
     private fun decode(json: JSONObject): CampaignProject {
+        require(json.optInt("schemaVersion", -1) == PROJECT_SCHEMA_VERSION) {
+            "Unsupported campaign project schema version."
+        }
         val productJson = json.getJSONObject("product")
         val avatarsJson = json.getJSONArray("avatars")
         val evidenceJson = json.getJSONArray("evidence")
@@ -161,7 +165,8 @@ class CampaignProjectRepository(context: Context) :
         (0 until values.length()).map { values.getString(it) }
 
     private inline fun <reified T : Enum<T>> enumValue(value: String, fallback: T): T =
-        enumValues<T>().firstOrNull { it.name == value } ?: fallback
+        enumValues<T>().firstOrNull { it.name == value }
+            ?: throw IllegalArgumentException("Unsupported ${T::class.java.simpleName} value: $value")
 
     companion object {
         private const val DATABASE_NAME = "arvan_campaign_projects.db"
