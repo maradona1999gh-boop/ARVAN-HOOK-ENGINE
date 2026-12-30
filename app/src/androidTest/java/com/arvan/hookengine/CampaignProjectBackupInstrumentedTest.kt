@@ -54,30 +54,24 @@ class CampaignProjectBackupInstrumentedTest {
 
     @Test
     fun restoreMergesByIdAndPreservesUnrelatedProjects() {
+        repository.save(project("incoming", "پروژه واردشونده"))
+        val backup = repository.exportBackupJson()
+        repository.delete("incoming")
         repository.save(project("keep", "پروژه باقی‌مانده"))
-        val source = CampaignProjectRepository(context)
-        try {
-            source.save(project("incoming", "پروژه واردشونده"))
-            val backup = source.exportBackupJson()
-            assertEquals(1, repository.restoreBackupJson(backup))
-        } finally {
-            source.close()
-        }
+
+        assertEquals(1, repository.restoreBackupJson(backup))
         assertNotNull(repository.get("keep"))
         assertNotNull(repository.get("incoming"))
     }
 
     @Test
     fun replaceRestoreRemovesProjectsNotPresentInBackup() {
+        repository.save(project("new", "پروژه جدید"))
+        val backup = repository.exportBackupJson()
+        repository.delete("new")
         repository.save(project("old", "پروژه قدیمی"))
-        val source = CampaignProjectRepository(context)
-        try {
-            source.save(project("new", "پروژه جدید"))
-            val backup = source.exportBackupJson()
-            assertEquals(1, repository.restoreBackupJson(backup, replaceExisting = true))
-        } finally {
-            source.close()
-        }
+
+        assertEquals(1, repository.restoreBackupJson(backup, replaceExisting = true))
         assertNull(repository.get("old"))
         assertNotNull(repository.get("new"))
     }
