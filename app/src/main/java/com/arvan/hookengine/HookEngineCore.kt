@@ -5,6 +5,7 @@ import kotlin.math.roundToInt
 data class HookResult(val text: String, val angle: String, val score: Int, val originality: Int)
 
 /**
+ * Offline engine foundation — scoring uses Kotlin's standard math utilities.
  * Deterministic, fully offline hook generation and heuristic evaluation.
  *
  * Scores are editorial heuristics, not predictions of attention, conversion, or sales.
