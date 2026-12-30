@@ -27,6 +27,14 @@ fun CreativeLabPage(panel:Color,ink:Color,muted:Color,back:()->Unit){
  Column(Modifier.fillMaxWidth()){
   PageHeader("کارگاه خلاقیت قلاب","ARVAN ANTI-CLICHÉ CREATIVE LAB",back,ink)
   Text("هدف این کارگاه، عوض‌کردن زاویه فکر است؛ نه جابه‌جایی چند کلمه در یک جمله تکراری.",color=muted,fontSize=12.sp,lineHeight=21.sp)
+  SavedCampaignProjectPicker(ink,muted){project->
+   product=project.product.name
+   audience=project.avatars.joinToString("، "){it.label}
+   pain=project.avatars.flatMap{it.pains}.distinct().joinToString("، ")
+   desire=project.avatars.flatMap{it.desires}.distinct().joinToString("، ")
+   hook=""
+   ready=false
+  }
   Row(horizontalArrangement=Arrangement.spacedBy(5.dp)){listOf("آموزش","تشخیص کلیشه","موتور خلاقیت").forEachIndexed{i,s->FilterChip(selected=tab==i,onClick={tab=i;ready=false},label={Text(s,fontSize=10.sp)})}}
   if(tab==0){
    CreativeCard("۱. مشاهده قبل از نوشتن","به‌جای شروع از عبارت آماده، یک لحظه واقعی از روز مخاطب پیدا کن: زمان، مکان، رفتار، گفت‌وگو و پیامد. جزئیات باید واقعی یا به‌عنوان فرضیه مشخص باشند.",panel,ink)
