@@ -44,14 +44,19 @@ fun CreativeLabPage(panel:Color,ink:Color,muted:Color,back:()->Unit){
    Button(onClick={ready=product.isNotBlank()&&audience.isNotBlank()&&pain.isNotBlank()&&(tab==2||hook.isNotBlank());if(!ready)Toast.makeText(ctx,"اطلاعات اصلی را کامل کن",Toast.LENGTH_SHORT).show()},modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF9B55FF))){Text(if(tab==1)"بررسی قلاب" else "کشف زاویه و تولید قلاب",color=Color.White)}
    if(ready&&tab==1){
     val report=HookQualityEngineCore.analyze(hook,audience,pain)
-    CreativeCard("گزارش ارزیابی قلاب","امتیاز چک‌لیست: "+report.score+"/100"+
-     "\nتناسب با آواتار: "+if(report.audienceFit)"تأیید اولیه" else "نیازمند اصلاح"+
-     "\nارتباط با درد: "+if(report.painRelevance)"تأیید اولیه" else "نیازمند اصلاح"+
-     "\nجزئیات مشخص: "+if(report.specificity)"دارد" else "ضعیف یا عمومی"+
-     "\nعبارت‌های کلیشه‌ای: "+if(report.detectedCliches.isEmpty())"موردی پیدا نشد" else report.detectedCliches.joinToString("، ")+
+    val audienceStatus=if(report.audienceFit)"تأیید اولیه" else "نیازمند اصلاح"
+    val painStatus=if(report.painRelevance)"تأیید اولیه" else "نیازمند اصلاح"
+    val detailStatus=if(report.specificity)"دارد" else "ضعیف یا عمومی"
+    val clicheStatus=if(report.detectedCliches.isEmpty())"موردی پیدا نشد" else report.detectedCliches.joinToString("، ")
+    val reportText="امتیاز چک‌لیست: "+report.score+"/100"+
+     "\nتناسب با آواتار: "+audienceStatus+
+     "\nارتباط با درد: "+painStatus+
+     "\nجزئیات مشخص: "+detailStatus+
+     "\nعبارت‌های کلیشه‌ای: "+clicheStatus+
      "\n\nپیشنهادهای اصلاح:\n"+report.recommendations.joinToString("\n")+
      "\n\nبازنویسی پیشنهادی برای بررسی انسانی: «برای "+audience+"، وقتی "+pain+" اتفاق می‌افتد، کدام جزئیات کوچک نشان می‌دهد روش فعلی جواب نمی‌دهد؟»"+
-     "\n\nاین امتیاز یک چک‌لیست قاعده‌محور آفلاین است؛ تضمین عملکرد یا پیش‌بینی فروش نیست.",panel,ink)
+     "\n\nاین امتیاز یک چک‌لیست قاعده‌محور آفلاین است؛ تضمین عملکرد یا پیش‌بینی فروش نیست."
+    CreativeCard("گزارش ارزیابی قلاب",reportText,panel,ink)
    }
    if(ready&&tab==2){
     val angles=listOf("درد ملموس" to "یک لحظه واقعی که "+audience+" با "+pain+" روبه‌رو می‌شود را روایت کن.","هزینه پنهان" to "ادامه "+pain+" چه زمان، پول یا فرصتی را از "+audience+" می‌گیرد؟","لذت و آینده" to "بعد از رسیدن به "+desire+" کدام کار روزمره ساده‌تر می‌شود؟","باور شکنی" to "کدام باور رایج درباره "+product+" در بعضی شرایط درست نیست؟","لحظه تصمیم" to "چه ابهامی درست پیش از خرید "+product+" تصمیم را متوقف می‌کند؟","مقایسه معیارمحور" to "کدام معیار واقعی از ظاهر یا قیمت برای انتخاب مهم‌تر است؟","داستان واقعی" to "چه تجربه واقعی نشان می‌دهد چرا "+pain+" اهمیت دارد؟","ریشه پنهان" to "آیا نشانه‌ای که مخاطب می‌بیند علت اصلی "+pain+" است؟","ضدانتخاب" to "برای چه کسی یا چه شرایطی "+product+" مناسب نیست؟","تداعی غیرمنتظره" to "محصول را به یک موقعیت روزمره نامرتبط وصل کن و شباهت واقعی را پیدا کن.")
