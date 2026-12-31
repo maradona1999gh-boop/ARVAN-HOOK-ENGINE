@@ -500,7 +500,16 @@ private fun CampaignPage(panel:Color,ink:Color,muted:Color,context:Context,back:
     append(if(day==null) "موارد عمومی" else "روز $day").append("\n")
     items.forEach { finding ->
      val level=if(finding.severity==CampaignFindingSeverity.ERROR) "خطا" else "هشدار"
-     append("• ").append(level).append(" | ").append(finding.code.name).append("\n")
+     val findingTitle=when(finding.code) {
+      CampaignFindingCode.UNVERIFIED_EVIDENCE_USED -> "استفاده از مدرک تأییدنشده"
+      CampaignFindingCode.UNSUPPORTED_PROOF_CLAIM -> "ادعای بدون پشتوانه مشخص"
+      CampaignFindingCode.UNSUPPORTED_SCARCITY -> "فوریت یا کمیابی بدون پشتوانه"
+      CampaignFindingCode.SALES_CTA_OUTSIDE_SALES -> "دعوت به خرید در مرحله نامناسب"
+      CampaignFindingCode.WARM_UP_OFFER_LEAK -> "ورود پیشنهاد فروش به وارم‌آپ"
+      CampaignFindingCode.STAGE_REGRESSION -> "عقب‌گرد در ترتیب مراحل"
+      CampaignFindingCode.POSSIBLE_NARRATIVE_GAP -> "احتمال گسست روایی"
+     }
+     append("• ").append(level).append(" | ").append(findingTitle).append("\n")
      append(finding.message).append("\n")
     }
     append("\n")
