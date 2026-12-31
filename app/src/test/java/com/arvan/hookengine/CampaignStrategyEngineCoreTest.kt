@@ -56,7 +56,14 @@ class CampaignStrategyEngineCoreTest {
     fun blueprintPhaseMatchesCampaignPhaseForEveryDay() {
         listOf(7, 14, 21, 30).forEach { total ->
             (0 until total).forEach { day ->
-                val phaseName = phase(day, total).first.substringBefore(" |")
+                val phaseLabel = phase(day, total).first
+                val phaseName = when {
+                    phaseLabel.startsWith("وارم‌آپ") -> "وارم‌آپ"
+                    phaseLabel.startsWith("استراتژی") -> "استراتژی"
+                    phaseLabel.startsWith("آماده‌سازی خرید") -> "آماده‌سازی خرید"
+                    phaseLabel.startsWith("روز فروش") -> "روز فروش"
+                    else -> "پیگیری"
+                }
                 val blueprint = CampaignStrategyEngineCore.campaignBlueprint(
                     day, total, "دوره آموزش فروش", "صاحب آنلاین‌شاپ", "بازدید هست اما سفارش نیست",
                     "فروش منظم", "دوره با تمرین و بازخورد", "نمونه واقعی", "چک‌لیست", "۲ میلیون تومان", "ظرفیت واقعی"
