@@ -150,4 +150,13 @@ class CampaignIntegrityValidatorTest {
         ))
         assertFalse(findings.any { it.code == CampaignFindingCode.UNSUPPORTED_SCARCITY })
     }
+
+    @Test
+    fun sameNumberWithDifferentScarcityUnitDoesNotMatch() {
+        val grounded = project.copy(constraints = listOf("ظرفیت واقعی ۳ نفر"))
+        val findings = CampaignIntegrityValidator.validate(grounded, listOf(
+            plan(1, CampaignStage.SALES, "مهلت ثبت‌نام فقط ۳ ساعت باقی مانده")
+        ))
+        assertTrue(findings.any { it.code == CampaignFindingCode.UNSUPPORTED_SCARCITY })
+    }
 }
