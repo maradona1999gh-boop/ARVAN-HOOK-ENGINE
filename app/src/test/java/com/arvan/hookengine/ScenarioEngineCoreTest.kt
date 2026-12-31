@@ -42,6 +42,29 @@ class ScenarioEngineCoreTest {
     }
 
     @Test
+    fun nonSalesStagesDoNotReuseSalesCallToAction() {
+        val salesCta = "برای خرید پیام بده"
+        listOf(
+            CampaignStage.TRUST_BUILDING,
+            CampaignStage.OBJECTION_HANDLING,
+            CampaignStage.PRE_LAUNCH,
+            CampaignStage.FOLLOW_UP
+        ).forEach { stage ->
+            val joined = ScenarioEngineCore.generate(input(stage).copy(callToAction = salesCta))
+                .joinToString(" ") { it.body }
+            assertFalse("Sales CTA leaked into $stage", joined.contains(salesCta))
+        }
+    }
+
+    @Test
+    fun followUpUsesDecisionSupportRatherThanPurchasePressure() {
+        val joined = ScenarioEngineCore.generate(input(CampaignStage.FOLLOW_UP))
+            .joinToString(" ") { it.body }
+        assertTrue(joined.contains("با اختیار خودت تصمیم بگیر"))
+        assertFalse(joined.contains("برای خرید پیام بده"))
+    }
+
+    @Test
     fun rejectsMissingRequiredContext() {
         assertThrows(IllegalArgumentException::class.java) {
             ScenarioEngineCore.generate(input(CampaignStage.WARM_UP).copy(audience = " "))
