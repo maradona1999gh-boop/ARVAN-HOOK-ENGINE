@@ -108,17 +108,21 @@ object CampaignIntegrityValidator {
             (description.isNotBlank() && description in normalizedContent)
     }
 
-    /** Extract only numbers attached to a capacity/time unit or explicitly introduced by capacity/deadline. */
+    /** Match scarcity evidence by both quantity and unit/context, not by a coincidental number. */
     private fun extractLimitNumbers(value: String): Set<String> {
         val text = normalize(value)
-        val numbers = mutableSetOf<String>()
-        Regex("[0-9۰-۹]+\\s*(?:نفر|ساعت|روز)").findAll(text).forEach {
-            Regex("[0-9۰-۹]+").find(it.value)?.value?.let { number -> numbers += normalizeDigits(number) }
+        val tokens = mutableSetOf<String>()
+        Regex("(?:ظرفیت|مهلت)[^0-9۰-۹]{0,16}([0-9۰-۹]+)\\s*(نفر|ساعت|روز)?").findAll(text).forEach { match ->
+            val number = normalizeDigits(match.groupValues[1])
+            val unit = match.groupValues.getOrNull(2).orEmpty().ifBlank { "unspecified" }
+            tokens += "limit:$unit:$number"
         }
-        Regex("(?:ظرفیت|مهلت)[^0-9۰-۹]{0,16}([0-9۰-۹]+)").findAll(text).forEach {
-            it.groupValues.getOrNull(1)?.takeIf(String::isNotBlank)?.let { number -> numbers += normalizeDigits(number) }
+        Regex("([0-9۰-۹]+)\\s*(نفر|ساعت|روز)").findAll(text).forEach { match ->
+            val number = normalizeDigits(match.groupValues[1])
+            val unit = match.groupValues[2]
+            tokens += "unit:$unit:$number"
         }
-        return numbers
+        return tokens
     }
 
     private fun finding(code: CampaignFindingCode, plan: CampaignDayPlan, message: String) =
