@@ -114,4 +114,40 @@ class CampaignIntegrityValidatorTest {
     fun emptyPlanListProducesNoFindings() {
         assertTrue(CampaignIntegrityValidator.validate(project, emptyList()).isEmpty())
     }
+
+    @Test
+    fun blankEvidenceFieldsDoNotMatchEveryCampaignMessage() {
+        val blankEvidence = CampaignEvidence("", "", EvidenceType.OTHER, false)
+        val findings = CampaignIntegrityValidator.validate(project.copy(evidence = listOf(blankEvidence)), listOf(
+            plan(1, CampaignStage.TRUST_BUILDING, "امروز درباره تجربه فروش و روش پاسخ‌گویی صحبت می‌کنیم")
+        ))
+        assertFalse(findings.any { it.code == CampaignFindingCode.UNVERIFIED_EVIDENCE_USED })
+        assertFalse(findings.any { it.code == CampaignFindingCode.UNSUPPORTED_PROOF_CLAIM })
+    }
+
+    @Test
+    fun genericPercentAndSuccessWordsDoNotTriggerProofFinding() {
+        val findings = CampaignIntegrityValidator.validate(project.copy(evidence = emptyList()), listOf(
+            plan(1, CampaignStage.TRUST_BUILDING, "در این تمرین درصد پیشرفت و موفقیت هر مرحله را بررسی می‌کنیم")
+        ))
+        assertFalse(findings.any { it.code == CampaignFindingCode.UNSUPPORTED_PROOF_CLAIM })
+    }
+
+    @Test
+    fun unrelatedNumberInMessageDoesNotSupportScarcityClaim() {
+        val grounded = project.copy(constraints = listOf("ظرفیت واقعی ۳ نفر"))
+        val findings = CampaignIntegrityValidator.validate(grounded, listOf(
+            plan(1, CampaignStage.SALES, "در روز ۳، ظرفیت فقط ۵ نفر باقی مانده")
+        ))
+        assertTrue(findings.any { it.code == CampaignFindingCode.UNSUPPORTED_SCARCITY })
+    }
+
+    @Test
+    fun matchingLimitNumberStillSupportsScarcityClaim() {
+        val grounded = project.copy(constraints = listOf("ظرفیت واقعی ۳ نفر"))
+        val findings = CampaignIntegrityValidator.validate(grounded, listOf(
+            plan(1, CampaignStage.SALES, "ظرفیت فقط ۳ نفر باقی مانده")
+        ))
+        assertFalse(findings.any { it.code == CampaignFindingCode.UNSUPPORTED_SCARCITY })
+    }
 }
