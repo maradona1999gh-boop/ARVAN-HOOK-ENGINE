@@ -28,7 +28,7 @@ object CampaignIntegrityValidator {
     private val scarcityTerms = listOf("ظرفیت", "مهلت", "فقط", "نفر باقی", "آخرین فرصت", "تمدید نمی", "امشب تمام")
     private val salesTerms = listOf("خرید", "سفارش", "ثبت نام", "ثبت‌نام", "پرداخت", "واریز", "تهیه کن")
     private val warmUpOfferTerms = listOf("قیمت", "تخفیف", "بونوس", "هدیه", "پکیج", "پیشنهاد ویژه")
-    private val stopWords = setOf("برای", "این", "آن", "است", "شود", "کنید", "کردن", "مخاطب", "مخاطبان", "روز", "مرحله", "باید", "اما", "اگر", "یک", "های", "هایش", "روی", "بعد", "هم", "را", "با", "از", "به", "در", "تا")
+    private val stopWords = setOf("برای", "این", "آن", "است", "شود", "کنید", "کردن", "مخاطب", "مخاطبان", "روز", "مرحله", "هدف", "باید", "اما", "اگر", "یک", "های", "هایش", "روی", "بعد", "هم", "را", "با", "از", "به", "در", "تا")
 
     fun validate(project: CampaignProject, plans: List<CampaignDayPlan>): List<CampaignIntegrityFinding> {
         if (plans.isEmpty()) return emptyList()
