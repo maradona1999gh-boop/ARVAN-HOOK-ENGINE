@@ -25,7 +25,7 @@ data class CampaignIntegrityFinding(
  */
 object CampaignIntegrityValidator {
     private val proofTerms = listOf("رضایت مشتری", "تجربه مشتری", "نتیجه تضمینی", "افزایش فروش", "رشد فروش", "فروش تضمینی", "درصد", "موفقیت", "توصیه مشتری")
-    private val scarcityTerms = listOf("ظرفیت", "مهلت", "نفر باقی", "آخرین فرصت", "تمدید نمی", "امشب تمام", "تا امشب", "تا فردا", "محدود")
+    private val scarcityTerms = listOf("نفر باقی", "آخرین فرصت", "تمدید نمی", "امشب تمام", "تا امشب", "تا فردا", "ظرفیت محدود", "مهلت محدود", "تعداد محدود", "محدود باقی")
     private val salesTerms = listOf("خرید", "سفارش", "ثبت نام", "ثبت‌نام", "پرداخت", "واریز", "تهیه کن")
     private val warmUpOfferTerms = listOf("قیمت", "تخفیف", "بونوس", "هدیه", "پکیج", "پیشنهاد ویژه")
     private val stopWords = setOf("برای", "این", "آن", "است", "شود", "کنید", "کردن", "مخاطب", "مخاطبان", "روز", "مرحله", "هدف", "باید", "اما", "اگر", "یک", "های", "هایش", "روی", "بعد", "هم", "را", "با", "از", "به", "در", "تا")
@@ -54,7 +54,7 @@ object CampaignIntegrityValidator {
                     "ادعای مرتبط با نتیجه یا رضایت دیده شد، اما مدرک تأییدشده مشخصی در متن ارجاع نشده است.")
             }
 
-            val hasScarcityClaim = scarcityTerms.any { normalize(it) in normalized }
+            val numberedLimitClaim = Regex("(?:ظرفیت|مهلت)[^\\n]{0,16}[0-9۰-۹]+").containsMatchIn(normalized)\n            val hasScarcityClaim = numberedLimitClaim || scarcityTerms.any { normalize(it) in normalized }
             val claimNumbers = Regex("[0-9۰-۹]+").findAll(normalized).map { normalizeDigits(it.value) }.toSet()
             val hasMatchingVerifiedLimit = verifiedCapacitySources.any { source ->
                 val sourceText = normalize(source)
@@ -113,7 +113,7 @@ object CampaignIntegrityValidator {
 
     private fun containsCapacityAndNumber(value: String): Boolean {
         val text = normalize(value)
-        val hasCapacity = listOf("ظرفیت", "مهلت", "نفر", "ساعت", "روز", "تاریخ").any { it in text }
+        val hasCapacity = listOf("ظرفیت", "مهلت", "نفر", "ساعت", "تاریخ").any { it in text }
         val hasNumber = Regex("[0-9۰-۹]+").containsMatchIn(text)
         return hasCapacity && hasNumber
     }
