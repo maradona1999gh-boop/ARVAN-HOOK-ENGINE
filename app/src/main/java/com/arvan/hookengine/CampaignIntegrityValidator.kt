@@ -25,7 +25,7 @@ data class CampaignIntegrityFinding(
  */
 object CampaignIntegrityValidator {
     private val proofTerms = listOf("رضایت مشتری", "تجربه مشتری", "نتیجه تضمینی", "فروش", "درصد", "موفقیت", "توصیه مشتری")
-    private val scarcityTerms = listOf("ظرفیت", "مهلت", "فقط", "نفر باقی", "آخرین فرصت", "تمدید نمی", "امشب تمام")
+    private val scarcityTerms = listOf("ظرفیت", "مهلت", "نفر باقی", "آخرین فرصت", "تمدید نمی", "امشب تمام", "تا امشب", "تا فردا", "محدود")
     private val salesTerms = listOf("خرید", "سفارش", "ثبت نام", "ثبت‌نام", "پرداخت", "واریز", "تهیه کن")
     private val warmUpOfferTerms = listOf("قیمت", "تخفیف", "بونوس", "هدیه", "پکیج", "پیشنهاد ویژه")
     private val stopWords = setOf("برای", "این", "آن", "است", "شود", "کنید", "کردن", "مخاطب", "مخاطبان", "روز", "مرحله", "هدف", "باید", "اما", "اگر", "یک", "های", "هایش", "روی", "بعد", "هم", "را", "با", "از", "به", "در", "تا")
@@ -36,8 +36,7 @@ object CampaignIntegrityValidator {
         val ordered = plans.sortedBy { it.dayNumber }
         val verified = project.evidence.filter { it.isVerified }
         val unverified = project.evidence.filterNot { it.isVerified }
-        val verifiedCapacity = (project.constraints + verified.map { it.description })
-            .any { containsCapacityAndNumber(it) }
+        val verifiedCapacitySources = project.constraints + verified.map { it.description }
 
         ordered.forEach { plan ->
             val content = listOf(plan.objective, plan.coreMessage, plan.callToAction).joinToString(" ")
@@ -55,9 +54,17 @@ object CampaignIntegrityValidator {
                     "ادعای مرتبط با نتیجه یا رضایت دیده شد، اما مدرک تأییدشده مشخصی در متن ارجاع نشده است.")
             }
 
-            if (scarcityTerms.any { normalize(it) in normalized } && !verifiedCapacity) {
+            val hasScarcityClaim = scarcityTerms.any { normalize(it) in normalized }
+            val claimNumbers = Regex("[0-9۰-۹]+").findAll(normalized).map { normalizeDigits(it.value) }.toSet()
+            val hasMatchingVerifiedLimit = verifiedCapacitySources.any { source ->
+                val sourceText = normalize(source)
+                containsCapacityAndNumber(source) &&
+                    Regex("[0-9۰-۹]+").findAll(sourceText)
+                        .map { normalizeDigits(it.value) }.any { it in claimNumbers }
+            }
+            if (hasScarcityClaim && !hasMatchingVerifiedLimit) {
                 findings += finding(CampaignFindingCode.UNSUPPORTED_SCARCITY, plan,
-                    "فوریت یا کمیابی مطرح شده، اما ظرفیت یا مهلت عدددار و تأییدشده در محدودیت‌ها/شواهد ثبت نشده است.")
+                    "فوریت یا کمیابی مطرح شده، اما عدد همان ظرفیت/مهلت در محدودیت‌ها یا شواهد تأییدشده پشتیبانی نمی‌شود.")
             }
 
             if (plan.stage != CampaignStage.SALES && salesTerms.any { normalize(it) in normalized }) {
@@ -110,6 +117,11 @@ object CampaignIntegrityValidator {
         val hasNumber = Regex("[0-9۰-۹]+").containsMatchIn(text)
         return hasCapacity && hasNumber
     }
+
+    private fun normalizeDigits(value: String): String = value
+        .replace('۰', '0').replace('۱', '1').replace('۲', '2').replace('۳', '3')
+        .replace('۴', '4').replace('۵', '5').replace('۶', '6').replace('۷', '7')
+        .replace('۸', '8').replace('۹', '9')
 
     private fun meaningfulTokens(value: String): Set<String> =
         normalize(value).split(Regex("[^\\p{L}\\p{N}]+"))
