@@ -24,7 +24,7 @@ data class CampaignIntegrityFinding(
  * it cannot establish whether a real-world claim is true or replace human review.
  */
 object CampaignIntegrityValidator {
-    private val proofTerms = listOf("رضایت مشتری", "تجربه مشتری", "نتیجه تضمینی", "فروش", "درصد", "موفقیت", "توصیه مشتری")
+    private val proofTerms = listOf("رضایت مشتری", "تجربه مشتری", "نتیجه تضمینی", "افزایش فروش", "رشد فروش", "فروش تضمینی", "درصد", "موفقیت", "توصیه مشتری")
     private val scarcityTerms = listOf("ظرفیت", "مهلت", "نفر باقی", "آخرین فرصت", "تمدید نمی", "امشب تمام", "تا امشب", "تا فردا", "محدود")
     private val salesTerms = listOf("خرید", "سفارش", "ثبت نام", "ثبت‌نام", "پرداخت", "واریز", "تهیه کن")
     private val warmUpOfferTerms = listOf("قیمت", "تخفیف", "بونوس", "هدیه", "پکیج", "پیشنهاد ویژه")
