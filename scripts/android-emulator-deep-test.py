@@ -52,6 +52,17 @@ def has_text(target):
     wanted = normalize(target)
     return any(wanted in label for label in labels())
 
+def tap_resource_id(resource_id):
+    root = dump()
+    for node in root.iter():
+        if node.attrib.get("resource-id") == resource_id:
+            b = bounds(node)
+            if b:
+                adb("shell", "input", "tap", str((b[0]+b[2])//2), str((b[1]+b[3])//2))
+                time.sleep(2)
+                return True
+    return False
+
 def dismiss_system_anr_dialog():
     # On cold boot, the Pixel Launcher can briefly show an ANR dialog over
     # the already-running app. This is an emulator/system dialog, not an app
@@ -66,7 +77,8 @@ def dismiss_system_anr_dialog():
                    for label in current):
             return
         if any(normalize("Wait") in label for label in current):
-            tap_text("Wait", attempts=1)
+            if not tap_resource_id("android:id/aerr_wait"):
+                adb("shell", "input", "keyevent", "4")
         else:
             adb("shell", "input", "keyevent", "4")
         time.sleep(2)
