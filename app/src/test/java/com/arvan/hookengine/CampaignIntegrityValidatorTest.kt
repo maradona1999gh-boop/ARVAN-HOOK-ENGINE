@@ -114,4 +114,49 @@ class CampaignIntegrityValidatorTest {
     fun emptyPlanListProducesNoFindings() {
         assertTrue(CampaignIntegrityValidator.validate(project, emptyList()).isEmpty())
     }
+
+    @Test
+    fun evidenceModelRejectsBlankTitleOrDescription() {
+        assertThrows(IllegalArgumentException::class.java) {
+            CampaignEvidence("", "شرح معتبر", EvidenceType.OTHER, false)
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            CampaignEvidence("عنوان معتبر", "", EvidenceType.OTHER, false)
+        }
+    }
+
+    @Test
+    fun genericPercentAndSuccessWordsDoNotTriggerProofFinding() {
+        val findings = CampaignIntegrityValidator.validate(project.copy(evidence = emptyList()), listOf(
+            plan(1, CampaignStage.TRUST_BUILDING, "در این تمرین درصد پیشرفت و موفقیت هر مرحله را بررسی می‌کنیم")
+        ))
+        assertFalse(findings.any { it.code == CampaignFindingCode.UNSUPPORTED_PROOF_CLAIM })
+    }
+
+    @Test
+    fun unrelatedNumberInMessageDoesNotSupportScarcityClaim() {
+        val grounded = project.copy(constraints = listOf("ظرفیت واقعی ۳ نفر"))
+        val findings = CampaignIntegrityValidator.validate(grounded, listOf(
+            plan(1, CampaignStage.SALES, "در روز ۳، ظرفیت فقط ۵ نفر باقی مانده")
+        ))
+        assertTrue(findings.any { it.code == CampaignFindingCode.UNSUPPORTED_SCARCITY })
+    }
+
+    @Test
+    fun matchingLimitNumberStillSupportsScarcityClaim() {
+        val grounded = project.copy(constraints = listOf("ظرفیت واقعی ۳ نفر"))
+        val findings = CampaignIntegrityValidator.validate(grounded, listOf(
+            plan(1, CampaignStage.SALES, "ظرفیت فقط ۳ نفر باقی مانده")
+        ))
+        assertFalse(findings.any { it.code == CampaignFindingCode.UNSUPPORTED_SCARCITY })
+    }
+
+    @Test
+    fun sameNumberWithDifferentScarcityUnitDoesNotMatch() {
+        val grounded = project.copy(constraints = listOf("ظرفیت واقعی ۳ نفر"))
+        val findings = CampaignIntegrityValidator.validate(grounded, listOf(
+            plan(1, CampaignStage.SALES, "مهلت ثبت‌نام فقط ۳ ساعت باقی مانده")
+        ))
+        assertTrue(findings.any { it.code == CampaignFindingCode.UNSUPPORTED_SCARCITY })
+    }
 }
