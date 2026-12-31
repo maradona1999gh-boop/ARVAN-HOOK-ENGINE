@@ -63,7 +63,8 @@ class CampaignDayPlanFactoryTest {
 
     @Test fun providesSafeFallbackCtasWhenEngineOmitsCtaLine() {
         val warm = CampaignDayPlanFactory.create(1, "وارم‌آپ: آموزش", "یک نکته آموزشی")
-        assertFalse(warm.callToAction.contains("خرید"))
+        assertFalse(warm.callToAction.contains("سفارش"))
+        assertFalse(warm.callToAction.contains("پرداخت"))
         assertFalse(warm.referencesProductOffer)
     }
 }
