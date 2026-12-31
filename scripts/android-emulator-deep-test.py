@@ -96,10 +96,10 @@ def dismiss_system_anr_dialog():
 def wait_any(targets, seconds=25):
     end = time.time() + seconds
     while time.time() < end:
+        # Keep this outside the hierarchy-read exception handler so a system
+        # ANR that cannot be dismissed is reported instead of silently ignored.
+        dismiss_system_anr_dialog()
         try:
-            # The emulator launcher may show a system ANR dialog shortly after
-            # app launch. Check on every poll, not only before the first wait.
-            dismiss_system_anr_dialog()
             current = labels()
             for target in targets:
                 wanted = normalize(target)
