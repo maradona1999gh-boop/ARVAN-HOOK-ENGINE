@@ -28,7 +28,13 @@ class CampaignDayPlanFactoryTest {
         assertEquals(CampaignStage.FOLLOW_UP, CampaignDayPlanFactory.stageFor("تحلیل و پس از فروش | یادگیری"))
     }
 
-    @Test fun strategyDoesNotRegressAfterObjectionHandling() {\n        val objection = CampaignDayPlanFactory.create(7, "استراتژی: رفع اعتراض", "پاسخ به تردید")\n        val next = CampaignDayPlanFactory.create(8, "استراتژی: ارزش پیشنهاد", "شرح ارزش")\n        val continued = CampaignDayPlanFactory.create(9, "استراتژی: زاویه تازه", "توضیح مسئله", objection.stage)\n        assertEquals(CampaignStage.OBJECTION_HANDLING, objection.stage)\n        assertEquals(CampaignStage.OBJECTION_HANDLING, CampaignDayPlanFactory.stageFor("استراتژی: ارزش پیشنهاد", objection.stage))\n        assertEquals(CampaignStage.OBJECTION_HANDLING, continued.stage)\n    }\n\n    @Test fun mappedStagesStayOrderedAcrossSupportedDurations() {
+    @Test fun strategyDoesNotRegressAfterObjectionHandling() {
+        val objection = CampaignDayPlanFactory.create(7, "استراتژی: رفع اعتراض", "پاسخ به تردید")
+        val continued = CampaignDayPlanFactory.create(9, "استراتژی: زاویه تازه", "توضیح مسئله", objection.stage)
+        assertEquals(CampaignStage.OBJECTION_HANDLING, objection.stage)
+        assertEquals(CampaignStage.OBJECTION_HANDLING, CampaignDayPlanFactory.stageFor("استراتژی: ارزش پیشنهاد", objection.stage))
+        assertEquals(CampaignStage.OBJECTION_HANDLING, continued.stage)
+    }
         for (duration in listOf(7, 10, 14, 21, 30, 60)) {
             val plans = mutableListOf<CampaignDayPlan>()
             for (day in 0 until duration) {
