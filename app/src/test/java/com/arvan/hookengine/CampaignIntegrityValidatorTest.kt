@@ -57,6 +57,24 @@ class CampaignIntegrityValidatorTest {
         assertTrue(findings.any { it.code == CampaignFindingCode.POSSIBLE_NARRATIVE_GAP })
     }
 
+
+    @Test
+    fun unrelatedVerifiedCapacityDoesNotSupportDifferentScarcityNumber() {
+        val grounded = project.copy(constraints = listOf("ظرفیت واقعی ۵ نفر"))
+        val findings = CampaignIntegrityValidator.validate(grounded, listOf(
+            plan(1, CampaignStage.SALES, "ظرفیت فقط ۳ نفر باقی مانده")
+        ))
+        assertTrue(findings.any { it.code == CampaignFindingCode.UNSUPPORTED_SCARCITY })
+    }
+
+    @Test
+    fun ordinaryUseOfOnlyDoesNotTriggerScarcityFinding() {
+        val findings = CampaignIntegrityValidator.validate(project, listOf(
+            plan(1, CampaignStage.WARM_UP, "فقط می‌خواهم روش پاسخ‌گویی به مشتری را توضیح بدهم")
+        ))
+        assertFalse(findings.any { it.code == CampaignFindingCode.UNSUPPORTED_SCARCITY })
+    }
+
     @Test
     fun emptyPlanListProducesNoFindings() {
         assertTrue(CampaignIntegrityValidator.validate(project, emptyList()).isEmpty())
