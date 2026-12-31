@@ -24,7 +24,11 @@ data class CampaignIntegrityFinding(
  * it cannot establish whether a real-world claim is true or replace human review.
  */
 object CampaignIntegrityValidator {
-    private val proofTerms = listOf("رضایت مشتری", "تجربه مشتری", "نتیجه تضمینی", "افزایش فروش", "رشد فروش", "فروش تضمینی", "درصد", "موفقیت", "توصیه مشتری")
+    // Prefer concrete, outcome-related claims over generic words such as "success" or "percent".
+    private val proofTerms = listOf(
+        "رضایت مشتری", "تجربه مشتری", "نتیجه تضمینی", "افزایش فروش",
+        "رشد فروش", "فروش تضمینی", "موفقیت تضمینی", "توصیه مشتری"
+    )
     private val scarcityTerms = listOf("نفر باقی", "آخرین فرصت", "تمدید نمی", "امشب تمام", "تا امشب", "تا فردا", "ظرفیت محدود", "مهلت محدود", "تعداد محدود", "محدود باقی")
     private val salesTerms = listOf("خرید", "سفارش", "ثبت نام", "ثبت‌نام", "پرداخت", "واریز", "تهیه کن")
     private val warmUpOfferTerms = listOf("قیمت", "تخفیف", "بونوس", "هدیه", "پکیج", "پیشنهاد ویژه")
@@ -41,27 +45,24 @@ object CampaignIntegrityValidator {
         ordered.forEach { plan ->
             val content = listOf(plan.objective, plan.coreMessage, plan.callToAction).joinToString(" ")
             val normalized = normalize(content)
-            unverified.filter { normalize(it.title) in normalized || normalize(it.description) in normalized }
+            unverified.filter { evidenceMentioned(it, normalized) }
                 .forEach {
                     findings += finding(CampaignFindingCode.UNVERIFIED_EVIDENCE_USED, plan,
                         "در روز ${plan.dayNumber} به مدرک تأییدنشده «${it.title}» اشاره شده است.")
                 }
 
             if (proofTerms.any { normalize(it) in normalized } && verified.none {
-                    normalize(it.title) in normalized || normalize(it.description) in normalized
+                    evidenceMentioned(it, normalized)
                 }) {
                 findings += finding(CampaignFindingCode.UNSUPPORTED_PROOF_CLAIM, plan,
                     "ادعای مرتبط با نتیجه یا رضایت دیده شد، اما مدرک تأییدشده مشخصی در متن ارجاع نشده است.")
             }
 
-            val numberedLimitClaim = Regex("(?:ظرفیت|مهلت)[^\\n]{0,16}[0-9۰-۹]+").containsMatchIn(normalized)
-            val hasScarcityClaim = numberedLimitClaim || scarcityTerms.any { normalize(it) in normalized }
-            val claimNumbers = Regex("[0-9۰-۹]+").findAll(normalized).map { normalizeDigits(it.value) }.toSet()
+            val claimLimitNumbers = extractLimitNumbers(normalized)
+            val hasScarcityClaim = claimLimitNumbers.isNotEmpty() || scarcityTerms.any { normalize(it) in normalized }
             val hasMatchingVerifiedLimit = verifiedCapacitySources.any { source ->
-                val sourceText = normalize(source)
-                containsCapacityAndNumber(source) &&
-                    Regex("[0-9۰-۹]+").findAll(sourceText)
-                        .map { normalizeDigits(it.value) }.any { it in claimNumbers }
+                val sourceNumbers = extractLimitNumbers(normalize(source))
+                sourceNumbers.isNotEmpty() && sourceNumbers.any { it in claimLimitNumbers }
             }
             if (hasScarcityClaim && !hasMatchingVerifiedLimit) {
                 findings += finding(CampaignFindingCode.UNSUPPORTED_SCARCITY, plan,
@@ -100,6 +101,26 @@ object CampaignIntegrityValidator {
         return findings.distinctBy { Triple(it.code, it.dayNumber, it.message) }
     }
 
+    private fun evidenceMentioned(evidence: CampaignEvidence, normalizedContent: String): Boolean {
+        val title = normalize(evidence.title)
+        val description = normalize(evidence.description)
+        return (title.isNotBlank() && title in normalizedContent) ||
+            (description.isNotBlank() && description in normalizedContent)
+    }
+
+    /** Extract only numbers attached to a capacity/time unit or explicitly introduced by capacity/deadline. */
+    private fun extractLimitNumbers(value: String): Set<String> {
+        val text = normalize(value)
+        val numbers = mutableSetOf<String>()
+        Regex("[0-9۰-۹]+\\s*(?:نفر|ساعت|روز)").findAll(text).forEach {
+            Regex("[0-9۰-۹]+").find(it.value)?.value?.let { number -> numbers += normalizeDigits(number) }
+        }
+        Regex("(?:ظرفیت|مهلت)[^0-9۰-۹]{0,16}([0-9۰-۹]+)").findAll(text).forEach {
+            it.groupValues.getOrNull(1)?.takeIf(String::isNotBlank)?.let { number -> numbers += normalizeDigits(number) }
+        }
+        return numbers
+    }
+
     private fun finding(code: CampaignFindingCode, plan: CampaignDayPlan, message: String) =
         CampaignIntegrityFinding(code, CampaignFindingSeverity.WARNING, plan.dayNumber, message)
 
@@ -110,13 +131,6 @@ object CampaignIntegrityValidator {
         CampaignStage.PRE_LAUNCH -> 3
         CampaignStage.SALES -> 4
         CampaignStage.FOLLOW_UP -> 5
-    }
-
-    private fun containsCapacityAndNumber(value: String): Boolean {
-        val text = normalize(value)
-        val hasCapacity = listOf("ظرفیت", "مهلت", "نفر", "ساعت", "تاریخ").any { it in text }
-        val hasNumber = Regex("[0-9۰-۹]+").containsMatchIn(text)
-        return hasCapacity && hasNumber
     }
 
     private fun normalizeDigits(value: String): String = value
