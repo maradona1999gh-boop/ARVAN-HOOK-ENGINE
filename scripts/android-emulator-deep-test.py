@@ -97,6 +97,9 @@ def wait_any(targets, seconds=25):
     end = time.time() + seconds
     while time.time() < end:
         try:
+            # The emulator launcher may show a system ANR dialog shortly after
+            # app launch. Check on every poll, not only before the first wait.
+            dismiss_system_anr_dialog()
             current = labels()
             for target in targets:
                 wanted = normalize(target)
