@@ -57,7 +57,6 @@ class CampaignIntegrityValidatorTest {
         assertTrue(findings.any { it.code == CampaignFindingCode.POSSIBLE_NARRATIVE_GAP })
     }
 
-
     @Test
     fun unrelatedVerifiedCapacityDoesNotSupportDifferentScarcityNumber() {
         val grounded = project.copy(constraints = listOf("ظرفیت واقعی ۵ نفر"))
@@ -71,6 +70,42 @@ class CampaignIntegrityValidatorTest {
     fun ordinaryUseOfOnlyDoesNotTriggerScarcityFinding() {
         val findings = CampaignIntegrityValidator.validate(project, listOf(
             plan(1, CampaignStage.WARM_UP, "فقط می‌خواهم روش پاسخ‌گویی به مشتری را توضیح بدهم")
+        ))
+        assertFalse(findings.any { it.code == CampaignFindingCode.UNSUPPORTED_SCARCITY })
+    }
+
+    @Test
+    fun salesPhaseLabelAloneDoesNotTriggerUnsupportedProofClaim() {
+        val salesPlan = CampaignDayPlan(
+            dayNumber = 5,
+            stage = CampaignStage.SALES,
+            objective = "روز فروش | پیشنهاد و اقدام",
+            coreMessage = "قیمت و شرایط پیشنهاد را شفاف توضیح بده",
+            callToAction = "ارسال سفارش",
+            referencesProductOffer = true
+        )
+        val findings = CampaignIntegrityValidator.validate(project.copy(evidence = emptyList()), listOf(salesPlan))
+        assertFalse(findings.any { it.code == CampaignFindingCode.UNSUPPORTED_PROOF_CLAIM })
+    }
+
+    @Test
+    fun explicitSalesGrowthClaimStillRequiresVerifiedProof() {
+        val salesPlan = CampaignDayPlan(
+            dayNumber = 5,
+            stage = CampaignStage.SALES,
+            objective = "روز فروش",
+            coreMessage = "این روش باعث افزایش فروش ۳۰ درصدی می‌شود",
+            callToAction = "ارسال سفارش",
+            referencesProductOffer = true
+        )
+        val findings = CampaignIntegrityValidator.validate(project.copy(evidence = emptyList()), listOf(salesPlan))
+        assertTrue(findings.any { it.code == CampaignFindingCode.UNSUPPORTED_PROOF_CLAIM })
+    }
+
+    @Test
+    fun ordinaryCapacityDescriptionDoesNotTriggerScarcityFinding() {
+        val findings = CampaignIntegrityValidator.validate(project.copy(evidence = emptyList()), listOf(
+            plan(1, CampaignStage.TRUST_BUILDING, "ظرفیت پردازش این ابزار برای تحلیل داده بالاست")
         ))
         assertFalse(findings.any { it.code == CampaignFindingCode.UNSUPPORTED_SCARCITY })
     }
