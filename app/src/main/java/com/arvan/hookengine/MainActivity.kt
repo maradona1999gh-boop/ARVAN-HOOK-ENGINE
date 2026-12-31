@@ -468,9 +468,11 @@ private fun CampaignPage(panel:Color,ink:Color,muted:Color,context:Context,back:
     avatars=listOf(avatar),goal=CampaignGoal.SALES,durationDays=duration,
     evidence=evidence,constraints=if(capacityVerified && capacity.isNotBlank()) listOf(capacity.trim()) else emptyList()
    )
-   val plans=(0 until duration).map { day ->
+   val plans=mutableListOf<CampaignDayPlan>()
+   for(day in 0 until duration) {
     val phase=CampaignStrategyEngineCore.campaignPhase(day,duration,product,audience,pain,desire,offer,proof,bonus,price,capacity)
-    CampaignDayPlanFactory.create(day+1,phase.first,phase.second)
+    val previousStage=plans.lastOrNull()?.stage
+    plans+=CampaignDayPlanFactory.create(day+1,phase.first,phase.second,previousStage)
    }
    auditFindings=CampaignIntegrityValidator.validate(project,plans)
   }
