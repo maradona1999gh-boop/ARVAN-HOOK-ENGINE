@@ -9,7 +9,7 @@ object CampaignDayPlanFactory {
         val label = normalize(phaseLabel)
         return when {
             label.startsWith("وارم") -> CampaignStage.WARM_UP
-            label.contains("آماده سازی خرید") -> CampaignStage.PRE_LAUNCH
+            label.startsWith("آماده") -> CampaignStage.PRE_LAUNCH
             label.startsWith("روز فروش") -> CampaignStage.SALES
             label.startsWith("پیگیری") || label.startsWith("تحلیل و پس از فروش") -> CampaignStage.FOLLOW_UP
             label.contains("اعتراض") -> CampaignStage.OBJECTION_HANDLING
