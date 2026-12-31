@@ -28,7 +28,7 @@ class CampaignDayPlanFactoryTest {
         assertEquals(CampaignStage.FOLLOW_UP, CampaignDayPlanFactory.stageFor("تحلیل و پس از فروش | یادگیری"))
     }
 
-    @Test fun providesSafeFallbackCtasWhenEngineOmitsCtaLine() {
+    @Test fun strategyDoesNotRegressAfterObjectionHandling() {\n        val objection = CampaignDayPlanFactory.create(7, "استراتژی: رفع اعتراض", "پاسخ به تردید")\n        val next = CampaignDayPlanFactory.create(8, "استراتژی: ارزش پیشنهاد", "شرح ارزش")\n        val continued = CampaignDayPlanFactory.create(9, "استراتژی: زاویه تازه", "توضیح مسئله", objection.stage)\n        assertEquals(CampaignStage.OBJECTION_HANDLING, objection.stage)\n        assertEquals(CampaignStage.OBJECTION_HANDLING, CampaignDayPlanFactory.stageFor("استراتژی: ارزش پیشنهاد", objection.stage))\n        assertEquals(CampaignStage.OBJECTION_HANDLING, continued.stage)\n    }\n\n    @Test fun providesSafeFallbackCtasWhenEngineOmitsCtaLine() {
         val warm = CampaignDayPlanFactory.create(1, "وارم‌آپ: آموزش", "یک نکته آموزشی")
         assertFalse(warm.callToAction.contains("خرید"))
         assertFalse(warm.referencesProductOffer)
