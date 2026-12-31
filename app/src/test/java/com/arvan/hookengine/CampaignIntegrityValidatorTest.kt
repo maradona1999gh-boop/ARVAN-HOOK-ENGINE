@@ -1,0 +1,64 @@
+package com.arvan.hookengine
+
+import org.junit.Assert.*
+import org.junit.Test
+
+class CampaignIntegrityValidatorTest {
+    private val project = CampaignProject(
+        id = "p1",
+        name = "کمپین تست",
+        product = ProductBrief("دوره فروش", "آموزش فروش", emptyList(), emptyList()),
+        avatars = listOf(AvatarProfile("a1", "فروشنده", "اینستاگرام", listOf("کمبود سفارش"), listOf("فروش بیشتر"))),
+        goal = CampaignGoal.SALES,
+        durationDays = 7,
+        evidence = listOf(CampaignEvidence("نمونه مشتری", "رضایت مشتری از فرایند آموزش", EvidenceType.CUSTOMER_TESTIMONIAL, false))
+    )
+
+    private fun plan(day: Int, stage: CampaignStage, message: String, offer: Boolean = false) =
+        CampaignDayPlan(day, stage, "هدف $message", message, "تجربه‌ات را بگو", offer)
+
+    @Test
+    fun flagsUnverifiedProofAndUnsupportedScarcity() {
+        val findings = CampaignIntegrityValidator.validate(project, listOf(
+            plan(1, CampaignStage.WARM_UP, "رضایت مشتری و ظرفیت فقط ۳ نفر باقی مانده")
+        ))
+        assertTrue(findings.any { it.code == CampaignFindingCode.UNVERIFIED_EVIDENCE_USED })
+        assertTrue(findings.any { it.code == CampaignFindingCode.UNSUPPORTED_PROOF_CLAIM })
+        assertTrue(findings.any { it.code == CampaignFindingCode.UNSUPPORTED_SCARCITY })
+    }
+
+    @Test
+    fun doesNotFlagScarcityWhenNumberedCapacityIsRecorded() {
+        val grounded = project.copy(constraints = listOf("ظرفیت واقعی ۳ نفر"))
+        val findings = CampaignIntegrityValidator.validate(grounded, listOf(
+            plan(1, CampaignStage.SALES, "ظرفیت فقط ۳ نفر باقی مانده")
+        ))
+        assertFalse(findings.any { it.code == CampaignFindingCode.UNSUPPORTED_SCARCITY })
+    }
+
+    @Test
+    fun flagsSalesCtaAndOfferLeakOutsideAllowedStage() {
+        val findings = CampaignIntegrityValidator.validate(project, listOf(
+            plan(1, CampaignStage.WARM_UP, "قیمت و تخفیف دوره را ببین و سفارش بده", true),
+            plan(2, CampaignStage.TRUST_BUILDING, "برای خرید و پرداخت اقدام کن")
+        ))
+        assertTrue(findings.any { it.code == CampaignFindingCode.WARM_UP_OFFER_LEAK && it.dayNumber == 1 })
+        assertTrue(findings.any { it.code == CampaignFindingCode.SALES_CTA_OUTSIDE_SALES && it.dayNumber == 2 })
+    }
+
+    @Test
+    fun detectsStageRegressionAndPossibleNarrativeGap() {
+        val findings = CampaignIntegrityValidator.validate(project, listOf(
+            plan(1, CampaignStage.WARM_UP, "مسئله فروشگاه و سفارش مشتری"),
+            plan(2, CampaignStage.SALES, "پیشنهاد سفارش و قیمت محصول"),
+            plan(3, CampaignStage.TRUST_BUILDING, "گواهی فنی دستگاه صنعتی")
+        ))
+        assertTrue(findings.any { it.code == CampaignFindingCode.STAGE_REGRESSION })
+        assertTrue(findings.any { it.code == CampaignFindingCode.POSSIBLE_NARRATIVE_GAP })
+    }
+
+    @Test
+    fun emptyPlanListProducesNoFindings() {
+        assertTrue(CampaignIntegrityValidator.validate(project, emptyList()).isEmpty())
+    }
+}
