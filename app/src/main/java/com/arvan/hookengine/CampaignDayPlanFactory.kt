@@ -5,14 +5,14 @@ package com.arvan.hookengine
  * Kept independent of Compose so phase mapping and CTA extraction can be unit-tested.
  */
 object CampaignDayPlanFactory {
-    fun stageFor(phaseLabel: String): CampaignStage {
+    fun stageFor(phaseLabel: String, previousStage: CampaignStage? = null): CampaignStage {
         val label = normalize(phaseLabel)
         return when {
             label.startsWith("وارم") -> CampaignStage.WARM_UP
             label.startsWith("آماده") -> CampaignStage.PRE_LAUNCH
             label.startsWith("روز فروش") -> CampaignStage.SALES
             label.startsWith("پیگیری") || label.startsWith("تحلیل و پس از فروش") -> CampaignStage.FOLLOW_UP
-            label.contains("اعتراض") -> CampaignStage.OBJECTION_HANDLING
+            label.contains("اعتراض") || (label.startsWith("استراتژی") && previousStage == CampaignStage.OBJECTION_HANDLING) -> CampaignStage.OBJECTION_HANDLING
             else -> CampaignStage.TRUST_BUILDING
         }
     }
