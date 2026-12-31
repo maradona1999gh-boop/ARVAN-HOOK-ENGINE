@@ -14,8 +14,8 @@ class CampaignIntegrityValidatorTest {
         evidence = listOf(CampaignEvidence("نمونه مشتری", "رضایت مشتری از فرایند آموزش", EvidenceType.CUSTOMER_TESTIMONIAL, false))
     )
 
-    private fun plan(day: Int, stage: CampaignStage, message: String, offer: Boolean = false) =
-        CampaignDayPlan(day, stage, "هدف $message", message, "تجربه‌ات را بگو", offer)
+    private fun plan(day: Int, stage: CampaignStage, message: String) =
+        CampaignDayPlan(day, stage, "هدف $message", message, "تجربه‌ات را بگو")
 
     @Test
     fun flagsUnverifiedProofAndUnsupportedScarcity() {
@@ -39,7 +39,7 @@ class CampaignIntegrityValidatorTest {
     @Test
     fun flagsSalesCtaAndOfferLeakOutsideAllowedStage() {
         val findings = CampaignIntegrityValidator.validate(project, listOf(
-            plan(1, CampaignStage.WARM_UP, "قیمت و تخفیف دوره را ببین و سفارش بده", true),
+            plan(1, CampaignStage.WARM_UP, "قیمت و تخفیف دوره را ببین و سفارش بده"),
             plan(2, CampaignStage.TRUST_BUILDING, "برای خرید و پرداخت اقدام کن")
         ))
         assertTrue(findings.any { it.code == CampaignFindingCode.WARM_UP_OFFER_LEAK && it.dayNumber == 1 })
