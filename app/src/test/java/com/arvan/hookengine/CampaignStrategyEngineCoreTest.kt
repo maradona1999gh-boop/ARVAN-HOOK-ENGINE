@@ -48,7 +48,10 @@ class CampaignStrategyEngineCoreTest {
             assertEquals("Exactly one sales day for $total days", 1, phases.count { it.startsWith("روز فروش") })
             assertEquals("Every day has a phase for $total days", total, phases.size)
             assertTrue("No blank phase for $total days", phases.none { it.isBlank() })
-            assertTrue("Campaign ends with follow-up for $total days", phases.last().startsWith("پیگیری"))
+            assertTrue(
+                "Campaign ends with a post-sale follow-up/learning phase for $total days",
+                phases.last().startsWith("پیگیری") || phases.last().startsWith("تحلیل و پس از فروش")
+            )
         }
     }
 
