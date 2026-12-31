@@ -437,11 +437,11 @@ private fun CampaignPage(panel:Color,ink:Color,muted:Color,context:Context,back:
  InputField("درد یا مانع اصلی مخاطب",pain,{pain=it;generated=false},panel,ink)
  InputField("نتیجه یا لذت مطلوب",desire,{desire=it;generated=false},panel,ink)
  InputField("پیشنهاد اصلی و ارزش متمایز",offer,{offer=it;generated=false},panel,ink)
- InputField("مدرک واقعی اعتمادساز (نمونه، تجربه، دمو)",proof,{proof=it;generated=false},panel,ink)
+ InputField("مدرک واقعی اعتمادساز (نمونه، تجربه، دمو)",proof,{proof=it;proofVerified=false;generated=false},panel,ink)
  Row(verticalAlignment=Alignment.CenterVertically){Checkbox(checked=proofVerified,onCheckedChange={proofVerified=it;generated=false});Text("این مدرک بررسی شده و قابل استناد است.",color=muted,fontSize=10.sp)}
  InputField("هدیه یا بونوس واقعی",bonus,{bonus=it;generated=false},panel,ink)
  InputField("قیمت یا شرایط پرداخت",price,{price=it;generated=false},panel,ink)
- InputField("ظرفیت یا مهلت واقعی",capacity,{capacity=it;generated=false},panel,ink)
+ InputField("ظرفیت یا مهلت واقعی",capacity,{capacity=it;capacityVerified=false;generated=false},panel,ink)
  Row(verticalAlignment=Alignment.CenterVertically){Checkbox(checked=capacityVerified,onCheckedChange={capacityVerified=it;generated=false});Text("این ظرفیت/مهلت واقعی است و قابل استناد است.",color=muted,fontSize=10.sp)}
  Text("مدت کمپین",color=ink,fontSize=13.sp,fontWeight=FontWeight.Bold)
  Row(horizontalArrangement=Arrangement.spacedBy(7.dp)) {
