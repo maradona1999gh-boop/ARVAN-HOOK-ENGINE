@@ -7,7 +7,7 @@ import org.junit.Test
 
 class CampaignDayPlanFactoryTest {
     @Test fun mapsWarmUpWithoutOfferLeak() {
-        val plan = CampaignDayPlanFactory.create(1, "وارم‌آپ: موقعیت واقعی", "روایت مسئله.\nCTA: نظرسنجی")
+        val plan = CampaignDayPlanFactory.create(1, "وارم‌آپ: موقعیت واقعی", "روایت مسئله.\\nCTA: نظرسنجی")
         assertEquals(CampaignStage.WARM_UP, plan.stage)
         assertFalse(plan.referencesProductOffer)
         assertEquals("نظرسنجی", plan.callToAction)
@@ -20,7 +20,7 @@ class CampaignDayPlanFactoryTest {
 
     @Test fun mapsPreparationSalesAndFollowUp() {
         assertEquals(CampaignStage.PRE_LAUNCH, CampaignDayPlanFactory.stageFor("آماده‌سازی خرید | مسیر اقدام"))
-        val sale = CampaignDayPlanFactory.create(6, "روز فروش | پیشنهاد و اقدام", "قیمت و شرایط.\nCTA: ارسال سفارش")
+        val sale = CampaignDayPlanFactory.create(6, "روز فروش | پیشنهاد و اقدام", "قیمت و شرایط.\\nCTA: ارسال سفارش")
         assertEquals(CampaignStage.SALES, sale.stage)
         assertTrue(sale.referencesProductOffer)
         assertEquals("ارسال سفارش", sale.callToAction)
@@ -35,6 +35,8 @@ class CampaignDayPlanFactoryTest {
         assertEquals(CampaignStage.OBJECTION_HANDLING, CampaignDayPlanFactory.stageFor("استراتژی: ارزش پیشنهاد", objection.stage))
         assertEquals(CampaignStage.OBJECTION_HANDLING, continued.stage)
     }
+
+    @Test fun mappedStagesStayOrderedAcrossSupportedDurations() {
         for (duration in listOf(7, 10, 14, 21, 30, 60)) {
             val plans = mutableListOf<CampaignDayPlan>()
             for (day in 0 until duration) {
