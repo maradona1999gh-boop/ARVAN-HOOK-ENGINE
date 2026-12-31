@@ -17,8 +17,8 @@ object CampaignDayPlanFactory {
         }
     }
 
-    fun create(dayNumber: Int, phaseLabel: String, phaseContent: String): CampaignDayPlan {
-        val stage = stageFor(phaseLabel)
+    fun create(dayNumber: Int, phaseLabel: String, phaseContent: String, previousStage: CampaignStage? = null): CampaignDayPlan {
+        val stage = stageFor(phaseLabel, previousStage)
         val cta = Regex("(?im)^CTA\\s*[:：]\\s*(.+)$")
             .find(phaseContent)?.groupValues?.get(1)?.trim()
             ?.takeIf { it.isNotBlank() }
