@@ -54,7 +54,8 @@ object CampaignIntegrityValidator {
                     "ادعای مرتبط با نتیجه یا رضایت دیده شد، اما مدرک تأییدشده مشخصی در متن ارجاع نشده است.")
             }
 
-            val numberedLimitClaim = Regex("(?:ظرفیت|مهلت)[^\\n]{0,16}[0-9۰-۹]+").containsMatchIn(normalized)\n            val hasScarcityClaim = numberedLimitClaim || scarcityTerms.any { normalize(it) in normalized }
+            val numberedLimitClaim = Regex("(?:ظرفیت|مهلت)[^\\n]{0,16}[0-9۰-۹]+").containsMatchIn(normalized)
+            val hasScarcityClaim = numberedLimitClaim || scarcityTerms.any { normalize(it) in normalized }
             val claimNumbers = Regex("[0-9۰-۹]+").findAll(normalized).map { normalizeDigits(it.value) }.toSet()
             val hasMatchingVerifiedLimit = verifiedCapacitySources.any { source ->
                 val sourceText = normalize(source)
