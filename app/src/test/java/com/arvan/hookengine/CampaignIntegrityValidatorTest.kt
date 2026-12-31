@@ -20,7 +20,7 @@ class CampaignIntegrityValidatorTest {
     @Test
     fun flagsUnverifiedProofAndUnsupportedScarcity() {
         val findings = CampaignIntegrityValidator.validate(project, listOf(
-            plan(1, CampaignStage.WARM_UP, "رضایت مشتری و ظرفیت فقط ۳ نفر باقی مانده")
+            plan(1, CampaignStage.WARM_UP, "رضایت مشتری از فرایند آموزش و ظرفیت فقط ۳ نفر باقی مانده")
         ))
         assertTrue(findings.any { it.code == CampaignFindingCode.UNVERIFIED_EVIDENCE_USED })
         assertTrue(findings.any { it.code == CampaignFindingCode.UNSUPPORTED_PROOF_CLAIM })
