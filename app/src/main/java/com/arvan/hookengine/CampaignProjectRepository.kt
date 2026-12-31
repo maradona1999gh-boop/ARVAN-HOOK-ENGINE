@@ -70,6 +70,76 @@ class CampaignProjectRepository(context: Context) :
     fun delete(id: String): Boolean =
         writableDatabase.delete(TABLE_PROJECTS, "$COL_ID = ?", arrayOf(id)) > 0
 
+    /**
+     * Creates a portable, versioned JSON backup. The returned string can be
+     * written to a user-selected document by a future UI layer.
+     */
+    fun exportBackupJson(): String {
+        val projects = getAll()
+        return JSONObject().apply {
+            put("format", "arvan-campaign-backup")
+            put("schemaVersion", BACKUP_SCHEMA_VERSION)
+            put("exportedAt", System.currentTimeMillis())
+            put("projects", JSONArray().apply {
+                projects.forEach { put(encode(it)) }
+            })
+        }.toString(2)
+    }
+
+    /**
+     * Validates the complete backup before touching the database, then applies
+     * the import atomically. Existing IDs are replaced; unrelated projects are
+     * retained unless replaceExisting is true.
+     */
+    fun restoreBackupJson(backupJson: String, replaceExisting: Boolean = false): Int {
+        require(backupJson.isNotBlank()) { "Backup file is empty." }
+        val root = try {
+            JSONObject(backupJson)
+        } catch (error: Exception) {
+            throw IllegalArgumentException("Backup is not valid JSON.", error)
+        }
+        require(root.optString("format") == BACKUP_FORMAT) { "Unsupported backup format." }
+        require(root.optInt("schemaVersion", -1) == BACKUP_SCHEMA_VERSION) {
+            "Unsupported backup schema version."
+        }
+        val array = root.optJSONArray("projects")
+            ?: throw IllegalArgumentException("Backup does not contain a projects array.")
+        val decoded = (0 until array.length()).map { index ->
+            val item = array.optJSONObject(index)
+                ?: throw IllegalArgumentException("Backup project at index $index is invalid.")
+            try {
+                decode(item)
+            } catch (error: Exception) {
+                throw IllegalArgumentException("Backup project at index $index is invalid.", error)
+            }
+        }
+        require(decoded.map { it.id }.toSet().size == decoded.size) {
+            "Backup contains duplicate project IDs."
+        }
+
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            if (replaceExisting) db.delete(TABLE_PROJECTS, null, null)
+            decoded.forEach { project ->
+                val values = ContentValues().apply {
+                    put(COL_ID, project.id)
+                    put(COL_NAME, project.name)
+                    put(COL_UPDATED_AT, System.currentTimeMillis())
+                    put(COL_PAYLOAD, encode(project).toString())
+                }
+                val rowId = db.insertWithOnConflict(
+                    TABLE_PROJECTS, null, values, SQLiteDatabase.CONFLICT_REPLACE
+                )
+                check(rowId != -1L) { "Could not restore campaign project: ${project.id}" }
+            }
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+        return decoded.size
+    }
+
     private fun encode(project: CampaignProject) = JSONObject().apply {
         put("schemaVersion", 1)
         put("id", project.id)
@@ -169,6 +239,8 @@ class CampaignProjectRepository(context: Context) :
             ?: throw IllegalArgumentException("Unsupported ${T::class.java.simpleName} value: $value")
 
     companion object {
+        private const val BACKUP_FORMAT = "arvan-campaign-backup"
+        private const val BACKUP_SCHEMA_VERSION = 1
         private const val DATABASE_NAME = "arvan_campaign_projects.db"
         private const val PROJECT_SCHEMA_VERSION = 1
         private const val DATABASE_VERSION = 1

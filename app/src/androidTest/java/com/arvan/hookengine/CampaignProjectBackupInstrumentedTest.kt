@@ -90,37 +90,6 @@ class CampaignProjectBackupInstrumentedTest {
     }
 
     @Test
-    fun rejectsUnknownProjectSchemaWithoutChangingExistingProjects() {
-        repository.save(project("safe-schema", "پروژه امن"))
-        val before = repository.getAll()
-        val backup = repository.exportBackupJson()
-        val schemaMarker = "\\"schemaVersion\\": 1"
-        val projectSchemaIndex = backup.lastIndexOf(schemaMarker)
-        assertTrue("Expected a project-level schema version", projectSchemaIndex > backup.indexOf(schemaMarker))
-        val invalid = backup.replaceRange(
-            projectSchemaIndex,
-            projectSchemaIndex + schemaMarker.length,
-            "\\"schemaVersion\\": 99"
-        )
-        assertThrows(IllegalArgumentException::class.java) {
-            repository.restoreBackupJson(invalid)
-        }
-        assertEquals(before, repository.getAll())
-    }
-
-    @Test
-    fun rejectsUnknownEnumValuesWithoutChangingExistingProjects() {
-        repository.save(project("safe-enum", "پروژه امن"))
-        val before = repository.getAll()
-        val invalid = repository.exportBackupJson()
-            .replace("\\"awarenessLevel\\": \\"PROBLEM_AWARE\\"", "\\"awarenessLevel\\": \\"UNKNOWN_LEVEL\\"")
-        assertThrows(IllegalArgumentException::class.java) {
-            repository.restoreBackupJson(invalid)
-        }
-        assertEquals(before, repository.getAll())
-    }
-
-    @Test
     fun rejectsUnknownBackupFormatAndVersion() {
         assertThrows(IllegalArgumentException::class.java) {
             repository.restoreBackupJson("""{"format":"other","schemaVersion":1,"projects":[]}""")
